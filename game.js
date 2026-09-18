@@ -1,4 +1,4 @@
-// game.js - Core Game Engine for Nirnama: Rentak Pendekar (MVP)
+// game.js - Core Game Engine for Awang: Rentak Pendekar (MVP)
 
 // ================= GLOBAL CONFIGURATION & DATA =================
 const canvas = document.querySelector('#gameCanvas');
@@ -12,8 +12,8 @@ const gravityBase = 0.8;
 // Character Statistics Configuration
 const CHARACTER_PRESETS = {
     nirnama: {
-        name: 'Nirnama',
-        color: '#ff3333', // Glowing Red
+        name: 'Awang',
+        color: '#aa00ff', // Glowing Purple
         maxHealth: 100,
         speed: 5.5,
         mass: 1.0,
@@ -24,7 +24,7 @@ const CHARACTER_PRESETS = {
         description: 'Balanced Shoto. Good reach and fireballs.'
     },
     cendana: {
-        name: 'Cendana',
+        name: 'Seri',
         color: '#00ff66', // Glowing Green
         maxHealth: 100,
         speed: 4.8,
@@ -36,7 +36,7 @@ const CHARACTER_PRESETS = {
         description: 'Zoner. High range attacks using scarf/spear.'
     },
     nadim: {
-        name: 'Nadim',
+        name: 'Bujang',
         color: '#ffea00', // Glowing Yellow
         maxHealth: 90, // Lower health
         speed: 7.2, // Very fast
@@ -48,8 +48,8 @@ const CHARACTER_PRESETS = {
         description: 'Rushdown. Rapid movement and charge lunge.'
     },
     syaitan: {
-        name: 'Sang Syaitan',
-        color: '#aa00ff', // Glowing Purple
+        name: 'Sang Saka',
+        color: '#ff3333', // Glowing Red
         maxHealth: 130, // High health
         speed: 3.5, // Slow
         mass: 1.8, // Heavy
@@ -61,11 +61,12 @@ const CHARACTER_PRESETS = {
     }
 };
 
+
 // State Variables
 let currentPlayerName = '';
 let gameMode = 'sp'; // 'sp' = Solo vs CPU, 'vs' = Local Multiplayer
-let p1Char = 'nirnama';
-let p2Char = 'cendana';
+let p1Char = 'Awang';
+let p2Char = 'Bujang';
 let p1Wins = 0;
 let p2Wins = 0;
 let roundNumber = 1;
@@ -89,24 +90,24 @@ let hitstopFrames = 0;
 // Floating Canvas Texts
 let floatingTexts = [];
 
-// Nirnama Sprite Sheet Assets
-const nirnamaSpriteImg = new Image();
+// Awang Sprite Sheet Assets
+const AwangSpriteImg = new Image();
 let spriteSheetLoaded = false;
 let transparentCanvas = null;
 let transparentCtx = null;
 let spriteSheetWidth = 1024; // Default width
 let spriteSheetHeight = 1024; // Default height
-let nirnamaPreviewDataUrl = null;
+let AwangPreviewDataUrl = null;
 
-nirnamaSpriteImg.onload = () => {
-    spriteSheetWidth = nirnamaSpriteImg.naturalWidth || nirnamaSpriteImg.width || 2048;
-    spriteSheetHeight = nirnamaSpriteImg.naturalHeight || nirnamaSpriteImg.height || 2048;
+AwangSpriteImg.onload = () => {
+    spriteSheetWidth = AwangSpriteImg.naturalWidth || AwangSpriteImg.width || 2048;
+    spriteSheetHeight = AwangSpriteImg.naturalHeight || AwangSpriteImg.height || 2048;
 
     transparentCanvas = document.createElement('canvas');
     transparentCanvas.width = spriteSheetWidth;
     transparentCanvas.height = spriteSheetHeight;
     transparentCtx = transparentCanvas.getContext('2d');
-    transparentCtx.drawImage(nirnamaSpriteImg, 0, 0);
+    transparentCtx.drawImage(AwangSpriteImg, 0, 0);
     
     try {
         const imgData = transparentCtx.getImageData(0, 0, spriteSheetWidth, spriteSheetHeight);
@@ -137,7 +138,7 @@ nirnamaSpriteImg.onload = () => {
         previewCanvas.height = psh;
         const previewCtx = previewCanvas.getContext('2d');
         previewCtx.drawImage(transparentCanvas, psx, psy, psw, psh, 0, 0, psw, psh);
-        nirnamaPreviewDataUrl = previewCanvas.toDataURL();
+        AwangPreviewDataUrl = previewCanvas.toDataURL();
         
         spriteSheetLoaded = true;
         
@@ -148,32 +149,32 @@ nirnamaSpriteImg.onload = () => {
     } catch (err) {
         console.error("Gagal melakukan chroma keying pada sprite sheet:", err);
         spriteSheetLoaded = true;
-        transparentCanvas = nirnamaSpriteImg; // Fallback
+        transparentCanvas = AwangSpriteImg; // Fallback
     }
 };
-nirnamaSpriteImg.src = 'nirnama_sprites.jpg';
+AwangSpriteImg.src = 'AWANG_sprites.jpg';
 
-// Cendana Sprite Sheet Assets
-const cendanaSpriteImg = new Image();
-let cendanaSpriteSheetLoaded = false;
-let cendanaTransparentCanvas = null;
-let cendanaTransparentCtx = null;
-let cendanaSpriteSheetWidth = 1024; // Default width
-let cendanaSpriteSheetHeight = 1024; // Default height
-let cendanaPreviewDataUrl = null;
+// Seri Sprite Sheet Assets
+const SeriSpriteImg = new Image();
+let SeriSpriteSheetLoaded = false;
+let SeriTransparentCanvas = null;
+let SeriTransparentCtx = null;
+let SeriSpriteSheetWidth = 1024; // Default width
+let SeriSpriteSheetHeight = 1024; // Default height
+let SeriPreviewDataUrl = null;
 
-cendanaSpriteImg.onload = () => {
-    cendanaSpriteSheetWidth = cendanaSpriteImg.naturalWidth || cendanaSpriteImg.width || 1024;
-    cendanaSpriteSheetHeight = cendanaSpriteImg.naturalHeight || cendanaSpriteImg.height || 1024;
+SeriSpriteImg.onload = () => {
+    SeriSpriteSheetWidth = SeriSpriteImg.naturalWidth || SeriSpriteImg.width || 1024;
+    SeriSpriteSheetHeight = SeriSpriteImg.naturalHeight || SeriSpriteImg.height || 1024;
 
-    cendanaTransparentCanvas = document.createElement('canvas');
-    cendanaTransparentCanvas.width = cendanaSpriteSheetWidth;
-    cendanaTransparentCanvas.height = cendanaSpriteSheetHeight;
-    cendanaTransparentCtx = cendanaTransparentCanvas.getContext('2d');
-    cendanaTransparentCtx.drawImage(cendanaSpriteImg, 0, 0);
+    SeriTransparentCanvas = document.createElement('canvas');
+    SeriTransparentCanvas.width = SeriSpriteSheetWidth;
+    SeriTransparentCanvas.height = SeriSpriteSheetHeight;
+    SeriTransparentCtx = SeriTransparentCanvas.getContext('2d');
+    SeriTransparentCtx.drawImage(SeriSpriteImg, 0, 0);
     
     try {
-        const imgData = cendanaTransparentCtx.getImageData(0, 0, cendanaSpriteSheetWidth, cendanaSpriteSheetHeight);
+        const imgData = SeriTransparentCtx.getImageData(0, 0, SeriSpriteSheetWidth, SeriSpriteSheetHeight);
         const data = imgData.data;
         for (let i = 0; i < data.length; i += 4) {
             const r = data[i];
@@ -184,15 +185,15 @@ cendanaSpriteImg.onload = () => {
                 data[i + 3] = 0; // Alpha = 0
             }
         }
-        cendanaTransparentCtx.putImageData(imgData, 0, 0);
+        SeriTransparentCtx.putImageData(imgData, 0, 0);
         
         // Generate clean preview for character select screen (Idle pose)
-        // Cendana's Idle pose is at row 3, col 0 in the 4x4 sheet.
-        const cellW = cendanaSpriteSheetWidth / 4;
-        const cellH = cendanaSpriteSheetHeight / 4;
-        const scale = cendanaSpriteSheetWidth / 1024;
+        // Seri's Idle pose is at row 3, col 0 in the 4x4 sheet.
+        const cellW = SeriSpriteSheetWidth / 4;
+        const cellH = SeriSpriteSheetHeight / 4;
+        const scale = SeriSpriteSheetWidth / 1024;
         
-        // Custom crop bounds for Cendana to avoid cutting her off:
+        // Custom crop bounds for Seri to avoid cutting her off:
         // sx_offset = 16, sy_offset = 10, sw = 224, sh = 236
         const psw = Math.round(224 * scale);
         const psh = Math.round(236 * scale);
@@ -203,44 +204,44 @@ cendanaSpriteImg.onload = () => {
         previewCanvas.width = psw;
         previewCanvas.height = psh;
         const previewCtx = previewCanvas.getContext('2d');
-        previewCtx.drawImage(cendanaTransparentCanvas, psx, psy, psw, psh, 0, 0, psw, psh);
-        cendanaPreviewDataUrl = previewCanvas.toDataURL();
+        previewCtx.drawImage(SeriTransparentCanvas, psx, psy, psw, psh, 0, 0, psw, psh);
+        SeriPreviewDataUrl = previewCanvas.toDataURL();
         
-        cendanaSpriteSheetLoaded = true;
+        SeriSpriteSheetLoaded = true;
         
         // Update character select screen if it was already updated
         if (typeof updateCharacterSelectUI === 'function') {
             updateCharacterSelectUI();
         }
     } catch (err) {
-        console.error("Gagal melakukan chroma keying pada sprite sheet Cendana:", err);
-        cendanaSpriteSheetLoaded = true;
-        cendanaTransparentCanvas = cendanaSpriteImg; // Fallback
+        console.error("Gagal melakukan chroma keying pada sprite sheet Seri:", err);
+        SeriSpriteSheetLoaded = true;
+        SeriTransparentCanvas = SeriSpriteImg; // Fallback
     }
 };
-cendanaSpriteImg.src = 'cendana_sprites.jpg';
+SeriSpriteImg.src = 'seri_sprites.jpg';
 
-// Nadim Sprite Sheet Assets
-const nadimSpriteImg = new Image();
-let nadimSpriteSheetLoaded = false;
-let nadimTransparentCanvas = null;
-let nadimTransparentCtx = null;
-let nadimSpriteSheetWidth = 1024; // Default width
-let nadimSpriteSheetHeight = 1024; // Default height
-let nadimPreviewDataUrl = null;
+// Bujang Sprite Sheet Assets
+const BujangSpriteImg = new Image();
+let BujangSpriteSheetLoaded = false;
+let BujangTransparentCanvas = null;
+let BujangTransparentCtx = null;
+let BujangSpriteSheetWidth = 1024; // Default width
+let BujangSpriteSheetHeight = 1024; // Default height
+let BujangPreviewDataUrl = null;
 
-nadimSpriteImg.onload = () => {
-    nadimSpriteSheetWidth = nadimSpriteImg.naturalWidth || nadimSpriteImg.width || 1024;
-    nadimSpriteSheetHeight = nadimSpriteImg.naturalHeight || nadimSpriteImg.height || 1024;
+BujangSpriteImg.onload = () => {
+    BujangSpriteSheetWidth = BujangSpriteImg.naturalWidth || BujangSpriteImg.width || 1024;
+    BujangSpriteSheetHeight = BujangSpriteImg.naturalHeight || BujangSpriteImg.height || 1024;
 
-    nadimTransparentCanvas = document.createElement('canvas');
-    nadimTransparentCanvas.width = nadimSpriteSheetWidth;
-    nadimTransparentCanvas.height = nadimSpriteSheetHeight;
-    nadimTransparentCtx = nadimTransparentCanvas.getContext('2d');
-    nadimTransparentCtx.drawImage(nadimSpriteImg, 0, 0);
+    BujangTransparentCanvas = document.createElement('canvas');
+    BujangTransparentCanvas.width = BujangSpriteSheetWidth;
+    BujangTransparentCanvas.height = BujangSpriteSheetHeight;
+    BujangTransparentCtx = BujangTransparentCanvas.getContext('2d');
+    BujangTransparentCtx.drawImage(BujangSpriteImg, 0, 0);
     
     try {
-        const imgData = nadimTransparentCtx.getImageData(0, 0, nadimSpriteSheetWidth, nadimSpriteSheetHeight);
+        const imgData = BujangTransparentCtx.getImageData(0, 0, BujangSpriteSheetWidth, BujangSpriteSheetHeight);
         const data = imgData.data;
         for (let i = 0; i < data.length; i += 4) {
             const r = data[i];
@@ -251,15 +252,15 @@ nadimSpriteImg.onload = () => {
                 data[i + 3] = 0; // Alpha = 0
             }
         }
-        nadimTransparentCtx.putImageData(imgData, 0, 0);
+        BujangTransparentCtx.putImageData(imgData, 0, 0);
         
         // Generate clean preview for character select screen (Idle pose)
-        // Nadim's Idle pose is at row 3, col 0 in the 4x4 sheet.
-        const cellW = nadimSpriteSheetWidth / 4;
-        const cellH = nadimSpriteSheetHeight / 4;
-        const scale = nadimSpriteSheetWidth / 1024;
+        // Bujang's Idle pose is at row 3, col 0 in the 4x4 sheet.
+        const cellW = BujangSpriteSheetWidth / 4;
+        const cellH = BujangSpriteSheetHeight / 4;
+        const scale = BujangSpriteSheetWidth / 1024;
         
-        // Custom crop bounds for Nadim to avoid cutting him off:
+        // Custom crop bounds for Bujang to avoid cutting him off:
         // sx_offset = 16, sy_offset = 16, sw = 224, sh = 224
         const psw = Math.round(224 * scale);
         const psh = Math.round(224 * scale);
@@ -270,24 +271,24 @@ nadimSpriteImg.onload = () => {
         previewCanvas.width = psw;
         previewCanvas.height = psh;
         const previewCtx = previewCanvas.getContext('2d');
-        previewCtx.drawImage(nadimTransparentCanvas, psx, psy, psw, psh, 0, 0, psw, psh);
-        nadimPreviewDataUrl = previewCanvas.toDataURL();
+        previewCtx.drawImage(BujangTransparentCanvas, psx, psy, psw, psh, 0, 0, psw, psh);
+        BujangPreviewDataUrl = previewCanvas.toDataURL();
         
-        nadimSpriteSheetLoaded = true;
+        BujangSpriteSheetLoaded = true;
         
         // Update character select screen if it was already updated
         if (typeof updateCharacterSelectUI === 'function') {
             updateCharacterSelectUI();
         }
     } catch (err) {
-        console.error("Gagal melakukan chroma keying pada sprite sheet Nadim:", err);
-        nadimSpriteSheetLoaded = true;
-        nadimTransparentCanvas = nadimSpriteImg; // Fallback
+        console.error("Gagal melakukan chroma keying pada sprite sheet Bujang:", err);
+        BujangSpriteSheetLoaded = true;
+        BujangTransparentCanvas = BujangSpriteImg; // Fallback
     }
 };
-nadimSpriteImg.src = 'nadim_sprites.jpg';
+BujangSpriteImg.src = 'BUJANG_sprites.jpg';
 
-// Sang Syaitan Sprite Sheet Assets
+// Sang Saka Sprite Sheet Assets
 const syaitanSpriteImg = new Image();
 let syaitanSpriteSheetLoaded = false;
 let syaitanTransparentCanvas = null;
@@ -326,7 +327,7 @@ syaitanSpriteImg.onload = () => {
         const cellH = syaitanSpriteSheetHeight / 4;
         const scale = syaitanSpriteSheetWidth / 1024;
         
-        // Custom crop bounds for Sang Syaitan to capture wings and horns:
+        // Custom crop bounds for Sang Saka to capture wings and horns:
         // sx_offset = 12, sy_offset = 12, sw = 232, sh = 232
         const psw = Math.round(232 * scale);
         const psh = Math.round(232 * scale);
@@ -347,27 +348,658 @@ syaitanSpriteImg.onload = () => {
             updateCharacterSelectUI();
         }
     } catch (err) {
-        console.error("Gagal melakukan chroma keying pada sprite sheet Sang Syaitan:", err);
+        console.error("Gagal melakukan chroma keying pada sprite sheet Sang Saka:", err);
         syaitanSpriteSheetLoaded = true;
         syaitanTransparentCanvas = syaitanSpriteImg; // Fallback
     }
 };
-syaitanSpriteImg.src = 'syaitan_sprites.jpg';
+syaitanSpriteImg.src = 'SANG SAKA_sprites.jpg';
 
 // Stage Background Assets
 const stageBgImg = new Image();
 let stageBgLoaded = false;
 
+// Current procedural stage identifier
+let currentStageId = 'pelabuhan'; // default
+
+// Maps character key to a Malacca stage
+const CHAR_TO_STAGE = {
+    nirnama: 'pelabuhan', // Awang → Pelabuhan Melaka 1511
+    cendana: 'hutan',     // Seri  → Hutan Nusantara
+    nadim:   'istana',    // Bujang → Istana Sultan
+    syaitan: 'masjid'     // Sang Saka → Masjid Agung
+};
+
 function loadStageBackground(charKey) {
+    // Set the procedural stage based on character
+    currentStageId = CHAR_TO_STAGE[charKey] || 'pelabuhan';
+    // Also try loading an image background as a bonus overlay (optional)
     stageBgLoaded = false;
     stageBgImg.onload = () => {
         stageBgLoaded = true;
     };
     stageBgImg.onerror = () => {
-        console.warn(`Background tidak dapat dimuatkan: background/${charKey.toLowerCase()}.png`);
         stageBgLoaded = false;
     };
     stageBgImg.src = `background/${charKey.toLowerCase()}.png`;
+}
+
+// ================= MALACCA 1511 PROCEDURAL BACKGROUNDS =================
+
+function drawBgPelabuhan(t) {
+    // Pelabuhan Melaka 1511 â€” Harbour, sea, Portuguese warships, palms
+    const W = CANVAS_WIDTH, H = CANVAS_HEIGHT;
+
+    // Sky gradient â€” dusk orange-amber
+    const sky = c.createLinearGradient(0, 0, 0, H * 0.62);
+    sky.addColorStop(0,   '#1a0a2e');
+    sky.addColorStop(0.3, '#5c1a00');
+    sky.addColorStop(0.65,'#c25000');
+    sky.addColorStop(1,   '#e88030');
+    c.fillStyle = sky;
+    c.fillRect(0, 0, W, H);
+
+    // Moon / large sun setting on horizon
+    c.save();
+    c.shadowBlur = 60;
+    c.shadowColor = '#ff9900';
+    c.fillStyle = '#ffcc44';
+    c.beginPath();
+    c.arc(W * 0.78, H * 0.30, 42, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+
+    // Stars
+    c.save();
+    const starSeed = [0.05,0.12,0.22,0.35,0.45,0.6,0.7,0.8,0.9,0.15,0.55,0.03,0.88];
+    const starY    = [0.04,0.08,0.03,0.06,0.02,0.07,0.05,0.09,0.04,0.12,0.01,0.10,0.06];
+    c.fillStyle = '#ffffffcc';
+    starSeed.forEach((sx, i) => {
+        const pulse = 0.5 + 0.5 * Math.sin(t * 0.002 + i * 1.3);
+        c.globalAlpha = 0.4 + 0.5 * pulse;
+        c.beginPath();
+        c.arc(sx * W, starY[i] * H, 1.5, 0, Math.PI * 2);
+        c.fill();
+    });
+    c.globalAlpha = 1;
+    c.restore();
+
+    // Sea â€” shimmering dark teal
+    const sea = c.createLinearGradient(0, H * 0.60, 0, H);
+    sea.addColorStop(0, '#0d3d5c');
+    sea.addColorStop(1, '#061525');
+    c.fillStyle = sea;
+    c.fillRect(0, H * 0.60, W, H * 0.40);
+
+    // Sea wave shimmer
+    c.save();
+    c.strokeStyle = 'rgba(100,200,255,0.18)';
+    c.lineWidth = 1.5;
+    for (let wi = 0; wi < 6; wi++) {
+        const wy = H * (0.63 + wi * 0.038);
+        const phase = t * 0.0015 + wi * 0.8;
+        c.beginPath();
+        for (let wx = 0; wx < W; wx += 4) {
+            const wy2 = wy + Math.sin(wx * 0.03 + phase) * 4;
+            if (wx === 0) c.moveTo(wx, wy2); else c.lineTo(wx, wy2);
+        }
+        c.stroke();
+    }
+    c.restore();
+
+    // Horizon glow
+    c.save();
+    const hGlow = c.createLinearGradient(0, H*0.57, 0, H*0.65);
+    hGlow.addColorStop(0, 'rgba(255,140,30,0.35)');
+    hGlow.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = hGlow;
+    c.fillRect(0, H*0.57, W, H*0.10);
+    c.restore();
+
+    // Portuguese warship silhouette (far)
+    c.save();
+    c.fillStyle = '#0a1520';
+    // Hull
+    c.beginPath();
+    c.moveTo(W*0.55, H*0.58);
+    c.lineTo(W*0.52, H*0.62);
+    c.lineTo(W*0.68, H*0.62);
+    c.lineTo(W*0.65, H*0.58);
+    c.closePath();
+    c.fill();
+    // Mast 1
+    c.fillRect(W*0.572, H*0.42, 3, H*0.18);
+    // Mast 2
+    c.fillRect(W*0.622, H*0.44, 3, H*0.16);
+    // Cross sail
+    c.fillStyle = '#1c2a36';
+    c.fillRect(W*0.547, H*0.465, W*0.055, H*0.07);
+    c.fillRect(W*0.597, H*0.48, W*0.05, H*0.065);
+    c.restore();
+
+    // Coconut palm LEFT
+    _drawPalm(c, W*0.08, H*0.62, H*0.32, -0.2, t);
+    // Coconut palm RIGHT (taller)
+    _drawPalm(c, W*0.92, H*0.60, H*0.36, 0.15, t);
+
+    // Dock planks (foreground)
+    c.save();
+    c.fillStyle = '#2d1a08';
+    c.fillRect(0, H*0.82, W, H*0.18);
+    c.strokeStyle = '#3d2510';
+    c.lineWidth = 2;
+    for (let dx = 0; dx < W; dx += 60) {
+        c.beginPath();
+        c.moveTo(dx, H*0.82);
+        c.lineTo(dx, H);
+        c.stroke();
+    }
+    // Horizontal plank lines
+    c.beginPath();
+    c.moveTo(0, H*0.87); c.lineTo(W, H*0.87); c.stroke();
+    c.beginPath();
+    c.moveTo(0, H*0.93); c.lineTo(W, H*0.93); c.stroke();
+    c.restore();
+
+    // Dock rope pillars
+    c.save();
+    c.fillStyle = '#1a0e04';
+    [W*0.12, W*0.35, W*0.65, W*0.88].forEach(px => {
+        c.fillRect(px - 6, H*0.77, 12, H*0.13);
+        // Rope coil
+        c.strokeStyle = '#6b4c1e';
+        c.lineWidth = 2;
+        c.beginPath();
+        c.arc(px, H*0.86, 10, 0, Math.PI * 2);
+        c.stroke();
+    });
+    c.restore();
+
+    // Smoke pillars from cannon fire (distant)
+    c.save();
+    for (let si = 0; si < 3; si++) {
+        const sx = W * (0.52 + si * 0.07);
+        const sy = H * 0.52;
+        const smoke = c.createRadialGradient(sx, sy, 2, sx, sy + Math.sin(t*0.001 + si)*5, 20 + si*8);
+        smoke.addColorStop(0, 'rgba(180,160,130,0.22)');
+        smoke.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = smoke;
+        c.beginPath();
+        c.ellipse(sx, sy, 15 + si*5, 30 + si*10, 0, 0, Math.PI*2);
+        c.fill();
+    }
+    c.restore();
+}
+
+function drawBgIstana(t) {
+    // Istana Sultan â€” Royal Palace Courtyard, golden lanterns, traditional pillars
+    const W = CANVAS_WIDTH, H = CANVAS_HEIGHT;
+
+    // Sky â€” deep indigo night
+    const sky = c.createLinearGradient(0, 0, 0, H * 0.55);
+    sky.addColorStop(0,   '#060c1f');
+    sky.addColorStop(0.5, '#0d1a3a');
+    sky.addColorStop(1,   '#1a2a18');
+    c.fillStyle = sky;
+    c.fillRect(0, 0, W, H);
+
+    // Moon
+    c.save();
+    c.shadowBlur = 40; c.shadowColor = '#fffacc';
+    c.fillStyle = '#fffde0';
+    c.beginPath();
+    c.arc(W * 0.15, H * 0.12, 28, 0, Math.PI * 2);
+    c.fill();
+    // Crescent shadow
+    c.fillStyle = '#0d1a3a';
+    c.beginPath();
+    c.arc(W * 0.18, H * 0.12, 26, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+
+    // Stars
+    c.save();
+    const sx2 = [0.3,0.5,0.6,0.7,0.8,0.85,0.4,0.25,0.65,0.9,0.2,0.95,0.45];
+    const sy2 = [0.05,0.02,0.08,0.04,0.07,0.02,0.11,0.09,0.01,0.06,0.15,0.10,0.13];
+    sx2.forEach((x, i) => {
+        const p = 0.4 + 0.6 * Math.abs(Math.sin(t * 0.0018 + i * 2.1));
+        c.globalAlpha = p;
+        c.fillStyle = '#ffffffdd';
+        c.beginPath(); c.arc(x*W, sy2[i]*H, 1.5, 0, Math.PI*2); c.fill();
+    });
+    c.globalAlpha = 1;
+    c.restore();
+
+    // Palace background silhouette
+    c.save();
+    c.fillStyle = '#0e1e14';
+    // Central palace body
+    c.beginPath();
+    c.moveTo(W*0.2, H*0.55);
+    c.lineTo(W*0.2, H*0.28);
+    c.lineTo(W*0.35, H*0.16);
+    c.lineTo(W*0.5, H*0.10);
+    c.lineTo(W*0.65, H*0.16);
+    c.lineTo(W*0.8, H*0.28);
+    c.lineTo(W*0.8, H*0.55);
+    c.closePath();
+    c.fill();
+    // Tiered roof layers (traditional bumbung perabung lima)
+    c.fillStyle = '#0b1910';
+    // Tier 1
+    c.beginPath();
+    c.moveTo(W*0.3, H*0.38);
+    c.lineTo(W*0.5, H*0.25);
+    c.lineTo(W*0.7, H*0.38);
+    c.lineTo(W*0.68, H*0.42);
+    c.lineTo(W*0.32, H*0.42);
+    c.closePath();
+    c.fill();
+    // Tier 2
+    c.beginPath();
+    c.moveTo(W*0.37, H*0.28);
+    c.lineTo(W*0.5, H*0.20);
+    c.lineTo(W*0.63, H*0.28);
+    c.lineTo(W*0.61, H*0.31);
+    c.lineTo(W*0.39, H*0.31);
+    c.closePath();
+    c.fill();
+    // Finial top
+    c.fillStyle = '#c8a000';
+    c.shadowBlur = 15; c.shadowColor = '#ffcc00';
+    c.beginPath();
+    c.moveTo(W*0.5, H*0.10);
+    c.lineTo(W*0.504, H*0.20);
+    c.lineTo(W*0.496, H*0.20);
+    c.closePath();
+    c.fill();
+    c.restore();
+
+    // Columns / pillars (foreground)
+    const colColors = ['#5c3d00', '#6b4800', '#7a5200'];
+    const colX = [W*0.10, W*0.28, W*0.72, W*0.90];
+    c.save();
+    colX.forEach((cx2, i) => {
+        // Column shaft
+        c.fillStyle = colColors[i % colColors.length];
+        c.fillRect(cx2 - 14, H*0.35, 28, H*0.50);
+        // Column capital (top decoration)
+        c.fillStyle = '#d4a017';
+        c.shadowBlur = 8; c.shadowColor = '#d4a017';
+        c.fillRect(cx2 - 20, H*0.34, 40, 10);
+        // Batik carved lines on column
+        c.strokeStyle = '#8b6120';
+        c.lineWidth = 1;
+        for (let li = 0; li < 5; li++) {
+            c.beginPath();
+            c.moveTo(cx2 - 14, H*0.38 + li * H*0.08);
+            c.lineTo(cx2 + 14, H*0.38 + li * H*0.08);
+            c.stroke();
+        }
+    });
+    c.restore();
+
+    // Hanging golden lanterns
+    const lanternX = [W*0.25, W*0.5, W*0.75];
+    const lanternY = H * 0.33;
+    lanternX.forEach((lx, i) => {
+        const flicker = 0.7 + 0.3 * Math.sin(t * 0.003 + i * 1.7);
+        c.save();
+        // String
+        c.strokeStyle = '#6b4c1e';
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.moveTo(lx, lanternY - 28);
+        c.lineTo(lx, lanternY);
+        c.stroke();
+        // Lantern glow
+        c.shadowBlur = 30 * flicker; c.shadowColor = '#ff8800';
+        // Lantern body
+        c.fillStyle = `rgba(220, 80, 0, ${0.85 * flicker})`;
+        c.beginPath();
+        c.ellipse(lx, lanternY + 14, 12, 18, 0, 0, Math.PI*2);
+        c.fill();
+        c.fillStyle = `rgba(255, 200, 50, ${0.9 * flicker})`;
+        c.beginPath();
+        c.ellipse(lx, lanternY + 14, 7, 13, 0, 0, Math.PI*2);
+        c.fill();
+        // Fringe tassel
+        c.strokeStyle = `rgba(200,80,0,${0.6 * flicker})`;
+        c.lineWidth = 1.5;
+        for (let ti = -2; ti <= 2; ti++) {
+            c.beginPath();
+            c.moveTo(lx + ti * 4, lanternY + 30);
+            c.lineTo(lx + ti * 4 + (Math.random()-0.5)*2, lanternY + 40);
+            c.stroke();
+        }
+        c.restore();
+    });
+
+    // Courtyard ground â€” stone tiles
+    c.save();
+    c.fillStyle = '#1a2a10';
+    c.fillRect(0, H*0.82, W, H*0.18);
+    c.strokeStyle = '#223318';
+    c.lineWidth = 1.5;
+    for (let tx = 0; tx < W; tx += 80) {
+        c.beginPath(); c.moveTo(tx, H*0.82); c.lineTo(tx, H); c.stroke();
+    }
+    for (let ty = H*0.83; ty < H; ty += 40) {
+        c.beginPath(); c.moveTo(0, ty); c.lineTo(W, ty); c.stroke();
+    }
+    c.restore();
+}
+
+function drawBgHutan(t) {
+    // Hutan Nusantara â€” dense tropical jungle, bamboo, fireflies
+    const W = CANVAS_WIDTH, H = CANVAS_HEIGHT;
+
+    // Sky â€” pre-dawn blue-green mist
+    const sky = c.createLinearGradient(0, 0, 0, H * 0.50);
+    sky.addColorStop(0,   '#030d08');
+    sky.addColorStop(0.4, '#061a0d');
+    sky.addColorStop(1,   '#0a2410');
+    c.fillStyle = sky;
+    c.fillRect(0, 0, W, H);
+
+    // Background fog/mist layers
+    for (let mi = 0; mi < 4; mi++) {
+        const fogY = H * (0.30 + mi * 0.08);
+        const fog = c.createLinearGradient(0, fogY, 0, fogY + H*0.10);
+        fog.addColorStop(0, `rgba(150,210,170,${0.06 + mi*0.02})`);
+        fog.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = fog;
+        const fogShift = Math.sin(t * 0.0005 + mi) * 20;
+        c.fillRect(fogShift, fogY, W, H*0.12);
+    }
+
+    // Far jungle tree silhouettes
+    c.save();
+    c.fillStyle = '#061208';
+    for (let ti = 0; ti < 12; ti++) {
+        const tx = (ti / 12) * W + Math.sin(ti) * 30;
+        const th = H * (0.25 + (ti % 3) * 0.07);
+        const tw = 55 + (ti % 4) * 20;
+        // Tree crown
+        c.beginPath();
+        c.ellipse(tx, H*0.45 - th*0.4, tw*0.5, th*0.55, 0, 0, Math.PI*2);
+        c.fill();
+        // Trunk
+        c.fillRect(tx - 6, H*0.45 - th*0.1, 12, H*0.18);
+    }
+    c.restore();
+
+    // Bamboo stalks (left & right)
+    c.save();
+    const bambooPositions = [
+        {x: W*0.03, count: 5, side: 'l'}, {x: W*0.06, count: 4, side: 'l'},
+        {x: W*0.94, count: 5, side: 'r'}, {x: W*0.97, count: 4, side: 'r'}
+    ];
+    bambooPositions.forEach(bp => {
+        for (let bi = 0; bi < bp.count; bi++) {
+            const bx = bp.x + bi * (bp.side === 'l' ? 22 : -22);
+            const sway = Math.sin(t * 0.001 + bi * 0.7) * 4;
+            // Stalk
+            c.strokeStyle = `hsl(${100 + bi*5}, 50%, ${25 + bi*3}%)`;
+            c.lineWidth = 8 - bi;
+            c.beginPath();
+            c.moveTo(bx, H);
+            c.quadraticCurveTo(bx + sway * 2, H*0.5, bx + sway, H*0.10);
+            c.stroke();
+            // Nodes
+            c.strokeStyle = '#1a3a10';
+            c.lineWidth = 9 - bi;
+            for (let ni = 1; ni < 6; ni++) {
+                const ny = H - (H * 0.15 * ni);
+                c.beginPath();
+                c.moveTo(bx - 5, ny);
+                c.lineTo(bx + 5, ny);
+                c.stroke();
+            }
+            // Leaves
+            c.strokeStyle = '#2d6020';
+            c.lineWidth = 2;
+            for (let li2 = 1; li2 <= 3; li2++) {
+                const ly = H * (0.3 + li2 * 0.18);
+                const dir2 = (li2 % 2 === 0) ? 1 : -1;
+                c.beginPath();
+                c.moveTo(bx + sway, ly);
+                c.quadraticCurveTo(bx + dir2 * 55, ly - 20, bx + dir2 * 70, ly - 5);
+                c.stroke();
+            }
+        }
+    });
+    c.restore();
+
+    // Fireflies â€” glowing dots that drift
+    c.save();
+    const ffPositions = [
+        {x: 0.22, y: 0.40, speed: 1.1}, {x: 0.45, y: 0.35, speed: 0.8},
+        {x: 0.58, y: 0.42, speed: 1.3}, {x: 0.32, y: 0.50, speed: 0.9},
+        {x: 0.68, y: 0.38, speed: 1.2}, {x: 0.78, y: 0.45, speed: 0.7},
+        {x: 0.15, y: 0.55, speed: 1.4}, {x: 0.88, y: 0.48, speed: 1.0}
+    ];
+    ffPositions.forEach((ff, i) => {
+        const drift = Math.sin(t * 0.001 * ff.speed + i * 2.3) * 30;
+        const driftY = Math.cos(t * 0.0008 * ff.speed + i * 1.1) * 15;
+        const alpha = 0.4 + 0.6 * Math.abs(Math.sin(t * 0.002 * ff.speed + i));
+        c.save();
+        c.globalAlpha = alpha;
+        c.shadowBlur = 18; c.shadowColor = '#aaff00';
+        c.fillStyle = '#ccff44';
+        c.beginPath();
+        c.arc(ff.x * W + drift, ff.y * H + driftY, 2.5, 0, Math.PI*2);
+        c.fill();
+        c.restore();
+    });
+    c.restore();
+
+    // Jungle floor
+    c.save();
+    const floor = c.createLinearGradient(0, H*0.80, 0, H);
+    floor.addColorStop(0, '#0a1a08');
+    floor.addColorStop(1, '#060e04');
+    c.fillStyle = floor;
+    c.fillRect(0, H*0.80, W, H*0.20);
+    // Roots / ground debris
+    c.strokeStyle = '#1a3010';
+    c.lineWidth = 2;
+    for (let ri = 0; ri < 8; ri++) {
+        const rx = (ri / 8) * W + 30;
+        c.beginPath();
+        c.moveTo(rx, H*0.80);
+        c.bezierCurveTo(rx - 20, H*0.86, rx + 20, H*0.88, rx + (ri%2===0?35:-35), H);
+        c.stroke();
+    }
+    c.restore();
+}
+
+function drawBgMasjid(t) {
+    // Masjid Agung â€” grand mosque at dusk, crescent moon, candles
+    const W = CANVAS_WIDTH, H = CANVAS_HEIGHT;
+
+    // Sky â€” deep amber-purple twilight
+    const sky = c.createLinearGradient(0, 0, 0, H * 0.65);
+    sky.addColorStop(0,   '#0d0820');
+    sky.addColorStop(0.3, '#2d0a35');
+    sky.addColorStop(0.65,'#7a2a00');
+    sky.addColorStop(1,   '#c05010');
+    c.fillStyle = sky;
+    c.fillRect(0, 0, W, H);
+
+    // Crescent moon
+    c.save();
+    c.shadowBlur = 30; c.shadowColor = '#fffacc';
+    c.fillStyle = '#fffde8';
+    c.beginPath();
+    c.arc(W*0.82, H*0.12, 32, 0, Math.PI*2);
+    c.fill();
+    c.fillStyle = '#2d0a35';
+    c.beginPath();
+    c.arc(W*0.836, H*0.12, 28, 0, Math.PI*2);
+    c.fill();
+    // Star beside crescent
+    c.fillStyle = '#fffde8';
+    c.shadowBlur = 12; c.shadowColor = '#fffacc';
+    c.beginPath();
+    c.arc(W*0.86, H*0.08, 3.5, 0, Math.PI*2);
+    c.fill();
+    c.restore();
+
+    // Stars
+    c.save();
+    const msx = [0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.15,0.55,0.75,0.25,0.65,0.45];
+    const msy = [0.04,0.08,0.03,0.06,0.02,0.05,0.08,0.11,0.01,0.07,0.14,0.10,0.13];
+    msx.forEach((x, i) => {
+        const p = 0.3 + 0.7 * Math.abs(Math.sin(t*0.0015 + i*1.9));
+        c.globalAlpha = p;
+        c.fillStyle = '#ffffff';
+        c.beginPath(); c.arc(x*W, msy[i]*H, 1.5, 0, Math.PI*2); c.fill();
+    });
+    c.globalAlpha = 1;
+    c.restore();
+
+    // Mosque silhouette â€” main dome
+    c.save();
+    c.fillStyle = '#0a0610';
+    // Main body
+    c.fillRect(W*0.25, H*0.35, W*0.50, H*0.35);
+    // Main dome
+    c.beginPath();
+    c.arc(W*0.50, H*0.35, W*0.13, Math.PI, 0, false);
+    c.fill();
+    // Side domes
+    c.beginPath();
+    c.arc(W*0.32, H*0.42, W*0.07, Math.PI, 0, false);
+    c.fill();
+    c.beginPath();
+    c.arc(W*0.68, H*0.42, W*0.07, Math.PI, 0, false);
+    c.fill();
+    // Central minaret tall
+    c.fillRect(W*0.485, H*0.10, 30, H*0.28);
+    // Minaret top finial
+    c.fillStyle = '#c8a000';
+    c.shadowBlur = 20; c.shadowColor = '#ffcc00';
+    c.beginPath();
+    c.moveTo(W*0.5, H*0.07);
+    c.lineTo(W*0.505, H*0.11);
+    c.lineTo(W*0.495, H*0.11);
+    c.closePath();
+    c.fill();
+    // Side minarets
+    c.fillStyle = '#0a0610';
+    c.shadowBlur = 0;
+    c.fillRect(W*0.24, H*0.22, 16, H*0.20);
+    c.fillRect(W*0.74, H*0.22, 16, H*0.20);
+    // Side finials
+    c.fillStyle = '#c8a000';
+    c.shadowBlur = 10; c.shadowColor = '#ffcc00';
+    c.beginPath(); c.moveTo(W*0.248, H*0.19); c.lineTo(W*0.252, H*0.23); c.lineTo(W*0.244, H*0.23); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(W*0.748, H*0.19); c.lineTo(W*0.752, H*0.23); c.lineTo(W*0.744, H*0.23); c.closePath(); c.fill();
+    // Arched windows glow
+    c.shadowBlur = 0;
+    const winX = [W*0.32, W*0.42, W*0.58, W*0.68];
+    winX.forEach(wx => {
+        const flickerW = 0.6 + 0.4 * Math.sin(t*0.002 + wx);
+        c.fillStyle = `rgba(255, 160, 0, ${0.4 * flickerW})`;
+        c.beginPath();
+        c.arc(wx, H*0.51, 12, Math.PI, 0, false);
+        c.fillRect(wx - 12, H*0.51, 24, H*0.08);
+        c.fill();
+    });
+    c.restore();
+
+    // Canal / water reflection at base of mosque
+    const canal = c.createLinearGradient(0, H*0.70, 0, H*0.82);
+    canal.addColorStop(0, '#1a0820');
+    canal.addColorStop(1, '#0a0510');
+    c.fillStyle = canal;
+    c.fillRect(0, H*0.70, W, H*0.12);
+    // Reflection shimmer
+    c.save();
+    c.strokeStyle = 'rgba(200,100,255,0.12)';
+    c.lineWidth = 1.5;
+    for (let ri2 = 0; ri2 < 4; ri2++) {
+        const ry2 = H * (0.72 + ri2*0.025);
+        c.beginPath();
+        for (let rx2 = 0; rx2 < W; rx2 += 4) {
+            const ry3 = ry2 + Math.sin(rx2 * 0.04 + t * 0.0012) * 2.5;
+            if (rx2 === 0) c.moveTo(rx2, ry3); else c.lineTo(rx2, ry3);
+        }
+        c.stroke();
+    }
+    c.restore();
+
+    // Candle lanterns on ground (foreground)
+    c.save();
+    const candleX = [W*0.08, W*0.20, W*0.80, W*0.92];
+    candleX.forEach((cx2, i) => {
+        const flicker2 = 0.7 + 0.3 * Math.sin(t * 0.004 + i * 2.3);
+        // Candle stick
+        c.fillStyle = '#4a3800';
+        c.fillRect(cx2 - 3, H*0.80, 6, H*0.06);
+        // Flame glow
+        c.shadowBlur = 20 * flicker2; c.shadowColor = '#ff8800';
+        c.fillStyle = `rgba(255, 180, 0, ${0.9 * flicker2})`;
+        c.beginPath();
+        c.ellipse(cx2, H*0.79, 5, 9, 0, 0, Math.PI*2);
+        c.fill();
+        c.fillStyle = `rgba(255, 250, 200, ${0.95 * flicker2})`;
+        c.beginPath();
+        c.ellipse(cx2, H*0.80, 2.5, 5, 0, 0, Math.PI*2);
+        c.fill();
+    });
+    c.restore();
+
+    // Mosque stone floor
+    c.save();
+    c.fillStyle = '#18100a';
+    c.fillRect(0, H*0.82, W, H*0.18);
+    c.strokeStyle = '#241808';
+    c.lineWidth = 1.5;
+    for (let tx2 = 0; tx2 < W; tx2 += 70) {
+        c.beginPath(); c.moveTo(tx2, H*0.82); c.lineTo(tx2, H); c.stroke();
+    }
+    c.beginPath(); c.moveTo(0, H*0.90); c.lineTo(W, H*0.90); c.stroke();
+    c.restore();
+}
+
+// Helper: draw a coconut palm
+function _drawPalm(ctx, baseX, baseY, height, lean, t) {
+    ctx.save();
+    // Trunk
+    ctx.strokeStyle = '#3d2200';
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(baseX, baseY);
+    const tipX = baseX + lean * height * 0.4;
+    const tipY = baseY - height;
+    ctx.quadraticCurveTo(baseX + lean * height * 0.2, baseY - height * 0.5, tipX, tipY);
+    ctx.stroke();
+    // Fronds
+    ctx.strokeStyle = '#1a4a08';
+    ctx.lineWidth = 3;
+    const sway = Math.sin(t * 0.0012) * 10;
+    for (let fi = 0; fi < 7; fi++) {
+        const angle = (fi / 7) * Math.PI * 2;
+        const fLen = 70 + Math.abs(Math.sin(fi)) * 30;
+        ctx.beginPath();
+        ctx.moveTo(tipX, tipY);
+        const fx = tipX + Math.cos(angle + sway*0.02) * fLen;
+        const fy = tipY + Math.sin(angle + sway*0.02) * fLen * 0.5 + 20;
+        ctx.quadraticCurveTo(tipX + Math.cos(angle)*fLen*0.5, tipY + Math.sin(angle)*fLen*0.3, fx, fy);
+        ctx.stroke();
+    }
+    // Coconuts
+    ctx.fillStyle = '#5c3a00';
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.arc(tipX + 6, tipY + 8, 7, 0, Math.PI*2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(tipX - 5, tipY + 12, 6, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
 }
 
 
@@ -384,7 +1016,7 @@ const INPUT_TIMEOUT = 1000; // ms to discard old combo inputs
 // Initialize database data on window load
 window.addEventListener('DOMContentLoaded', () => {
     // Check if player name is saved in localStorage
-    const savedName = localStorage.getItem('nirnama_player_name');
+    const savedName = localStorage.getItem('Awang_player_name');
     if (savedName) {
         currentPlayerName = savedName;
         document.getElementById('displayPlayerName').innerText = currentPlayerName;
@@ -428,7 +1060,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
 
         if (result.success) {
             currentPlayerName = nameInput;
-            localStorage.setItem('nirnama_player_name', nameInput);
+            localStorage.setItem('Awang_player_name', nameInput);
             document.getElementById('displayPlayerName').innerText = currentPlayerName;
             showScreen('mainMenuScreen');
             loadLeaderboardData();
@@ -436,13 +1068,17 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
             errorDiv.innerText = result.error || 'Ralat pendaftaran.';
         }
     } catch (err) {
-        errorDiv.innerText = 'Gagal bersambung ke pelayan backend.';
-        console.error(err);
+        console.warn('API backend not reachable, proceeding in local offline mode:', err);
+        currentPlayerName = nameInput;
+        localStorage.setItem('Awang_player_name', nameInput);
+        document.getElementById('displayPlayerName').innerText = currentPlayerName;
+        showScreen('mainMenuScreen');
+        loadLeaderboardData();
     }
 });
 
 function logoutPlayer() {
-    localStorage.removeItem('nirnama_player_name');
+    localStorage.removeItem('Awang_player_name');
     currentPlayerName = '';
     document.getElementById('playerNameInput').value = '';
     showScreen('loginScreen');
@@ -538,8 +1174,8 @@ function switchTab(tabId) {
 // Character Selection Logic
 function showCharacterSelect(mode) {
     gameMode = mode;
-    p1Char = 'nirnama';
-    p2Char = gameMode === 'sp' ? 'cendana' : 'nadim';
+    p1Char = 'Awang';
+    p2Char = gameMode === 'sp' ? 'Seri' : 'Bujang';
     
     document.getElementById('p2PanelTitle').innerText = gameMode === 'sp' ? 'CPU' : 'Player 2';
     
@@ -597,38 +1233,38 @@ function updateCharacterSelectUI() {
     document.getElementById('p1Preview').style.backgroundColor = p1Data.color + '1a';
     document.getElementById('p1Preview').style.borderColor = p1Data.color;
     
-    if (p1Char === 'nirnama') {
-        if (nirnamaPreviewDataUrl) {
-            document.getElementById('p1Preview').style.backgroundImage = `url('${nirnamaPreviewDataUrl}')`;
+    if (p1Char === 'Awang') {
+        if (AwangPreviewDataUrl) {
+            document.getElementById('p1Preview').style.backgroundImage = `url('${AwangPreviewDataUrl}')`;
             document.getElementById('p1Preview').style.backgroundSize = 'contain';
             document.getElementById('p1Preview').style.backgroundPosition = 'center';
             document.getElementById('p1Preview').style.backgroundRepeat = 'no-repeat';
         } else {
-            document.getElementById('p1Preview').style.backgroundImage = "url('nirnama_sprites.jpg')";
+            document.getElementById('p1Preview').style.backgroundImage = "url('Awang_sprites.jpg')";
             document.getElementById('p1Preview').style.backgroundSize = '320px 320px';
             document.getElementById('p1Preview').style.backgroundPosition = '-8px -8px';
             document.getElementById('p1Preview').style.backgroundRepeat = 'no-repeat';
         }
-    } else if (p1Char === 'cendana') {
-        if (cendanaPreviewDataUrl) {
-            document.getElementById('p1Preview').style.backgroundImage = `url('${cendanaPreviewDataUrl}')`;
+    } else if (p1Char === 'Seri') {
+        if (SeriPreviewDataUrl) {
+            document.getElementById('p1Preview').style.backgroundImage = `url('${SeriPreviewDataUrl}')`;
             document.getElementById('p1Preview').style.backgroundSize = 'contain';
             document.getElementById('p1Preview').style.backgroundPosition = 'center';
             document.getElementById('p1Preview').style.backgroundRepeat = 'no-repeat';
         } else {
-            document.getElementById('p1Preview').style.backgroundImage = "url('cendana_sprites.jpg')";
+            document.getElementById('p1Preview').style.backgroundImage = "url('Seri_sprites.jpg')";
             document.getElementById('p1Preview').style.backgroundSize = '320px 320px';
             document.getElementById('p1Preview').style.backgroundPosition = '-8px -8px';
             document.getElementById('p1Preview').style.backgroundRepeat = 'no-repeat';
         }
-    } else if (p1Char === 'nadim') {
-        if (nadimPreviewDataUrl) {
-            document.getElementById('p1Preview').style.backgroundImage = `url('${nadimPreviewDataUrl}')`;
+    } else if (p1Char === 'Bujang') {
+        if (BujangPreviewDataUrl) {
+            document.getElementById('p1Preview').style.backgroundImage = `url('${BujangPreviewDataUrl}')`;
             document.getElementById('p1Preview').style.backgroundSize = 'contain';
             document.getElementById('p1Preview').style.backgroundPosition = 'center';
             document.getElementById('p1Preview').style.backgroundRepeat = 'no-repeat';
         } else {
-            document.getElementById('p1Preview').style.backgroundImage = "url('nadim_sprites.jpg')";
+            document.getElementById('p1Preview').style.backgroundImage = "url('Bujang_sprites.jpg')";
             document.getElementById('p1Preview').style.backgroundSize = '320px 320px';
             document.getElementById('p1Preview').style.backgroundPosition = '-8px -8px';
             document.getElementById('p1Preview').style.backgroundRepeat = 'no-repeat';
@@ -661,38 +1297,38 @@ function updateCharacterSelectUI() {
     document.getElementById('p2Preview').style.backgroundColor = p2Data.color + '1a';
     document.getElementById('p2Preview').style.borderColor = p2Data.color;
     
-    if (p2Char === 'nirnama') {
-        if (nirnamaPreviewDataUrl) {
-            document.getElementById('p2Preview').style.backgroundImage = `url('${nirnamaPreviewDataUrl}')`;
+    if (p2Char === 'Awang') {
+        if (AwangPreviewDataUrl) {
+            document.getElementById('p2Preview').style.backgroundImage = `url('${AwangPreviewDataUrl}')`;
             document.getElementById('p2Preview').style.backgroundSize = 'contain';
             document.getElementById('p2Preview').style.backgroundPosition = 'center';
             document.getElementById('p2Preview').style.backgroundRepeat = 'no-repeat';
         } else {
-            document.getElementById('p2Preview').style.backgroundImage = "url('nirnama_sprites.jpg')";
+            document.getElementById('p2Preview').style.backgroundImage = "url('Awang_sprites.jpg')";
             document.getElementById('p2Preview').style.backgroundSize = '320px 320px';
             document.getElementById('p2Preview').style.backgroundPosition = '-8px -8px';
             document.getElementById('p2Preview').style.backgroundRepeat = 'no-repeat';
         }
-    } else if (p2Char === 'cendana') {
-        if (cendanaPreviewDataUrl) {
-            document.getElementById('p2Preview').style.backgroundImage = `url('${cendanaPreviewDataUrl}')`;
+    } else if (p2Char === 'Seri') {
+        if (SeriPreviewDataUrl) {
+            document.getElementById('p2Preview').style.backgroundImage = `url('${SeriPreviewDataUrl}')`;
             document.getElementById('p2Preview').style.backgroundSize = 'contain';
             document.getElementById('p2Preview').style.backgroundPosition = 'center';
             document.getElementById('p2Preview').style.backgroundRepeat = 'no-repeat';
         } else {
-            document.getElementById('p2Preview').style.backgroundImage = "url('cendana_sprites.jpg')";
+            document.getElementById('p2Preview').style.backgroundImage = "url('Seri_sprites.jpg')";
             document.getElementById('p2Preview').style.backgroundSize = '320px 320px';
             document.getElementById('p2Preview').style.backgroundPosition = '-8px -8px';
             document.getElementById('p2Preview').style.backgroundRepeat = 'no-repeat';
         }
-    } else if (p2Char === 'nadim') {
-        if (nadimPreviewDataUrl) {
-            document.getElementById('p2Preview').style.backgroundImage = `url('${nadimPreviewDataUrl}')`;
+    } else if (p2Char === 'Bujang') {
+        if (BujangPreviewDataUrl) {
+            document.getElementById('p2Preview').style.backgroundImage = `url('${BujangPreviewDataUrl}')`;
             document.getElementById('p2Preview').style.backgroundSize = 'contain';
             document.getElementById('p2Preview').style.backgroundPosition = 'center';
             document.getElementById('p2Preview').style.backgroundRepeat = 'no-repeat';
         } else {
-            document.getElementById('p2Preview').style.backgroundImage = "url('nadim_sprites.jpg')";
+            document.getElementById('p2Preview').style.backgroundImage = "url('Bujang_sprites.jpg')";
             document.getElementById('p2Preview').style.backgroundSize = '320px 320px';
             document.getElementById('p2Preview').style.backgroundPosition = '-8px -8px';
             document.getElementById('p2Preview').style.backgroundRepeat = 'no-repeat';
@@ -725,9 +1361,122 @@ function backToMenu() {
 
 // ================= PARTICLE & PROJECTILE CLASSES =================
 
+// ================= LIGHTSABER KERIS DRAWING =================
+
+/**
+ * drawLightsaberKeris(handX, handY, facing, color, isAttacking, t)
+ * Draws a glowing lightsaber keris at the given hand position.
+ * The keris has a wavy lok blade and glows in the character's unique color.
+ */
+function drawLightsaberKeris(handX, handY, facing, color, isAttacking, t) {
+    const dir = facing === 'right' ? 1 : -1;
+    const pulse = 0.7 + 0.3 * Math.sin((t || Date.now()) * 0.004);
+    const attackBoost = isAttacking ? 1.5 : 1.0;
+
+    c.save();
+    c.translate(handX, handY);
+
+    // Rotate: point forward if attacking, slightly angled at rest
+    const restAngle = dir === 1 ? -0.25 : Math.PI + 0.25;
+    const attackAngle = dir === 1 ? -0.10 : Math.PI + 0.10;
+    const angle = isAttacking ? attackAngle : restAngle;
+    c.rotate(angle);
+    // Flip for left-facing
+    if (dir === -1) c.scale(-1, 1);
+
+    const bladeLen = 72;
+    const bladeW   = 5;
+
+    // ---- Outer glow halo ----
+    c.shadowBlur = 28 * pulse * attackBoost;
+    c.shadowColor = color;
+    c.strokeStyle = color;
+    c.lineWidth = bladeW * 2.5;
+    c.globalAlpha = 0.35 * pulse;
+    c.beginPath();
+    // Wavy keris lok blade (5 waves)
+    c.moveTo(0, 0);
+    c.bezierCurveTo( 10, -6,  18,  6, 26,  0);
+    c.bezierCurveTo( 34, -6,  42,  6, 50,  0);
+    c.bezierCurveTo( 58, -5,  64,  4, bladeLen, 0);
+    c.stroke();
+
+    // ---- Mid glow ----
+    c.globalAlpha = 0.65 * pulse;
+    c.lineWidth = bladeW;
+    c.strokeStyle = color;
+    c.shadowBlur = 18 * pulse * attackBoost;
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.bezierCurveTo( 10, -6,  18,  6, 26,  0);
+    c.bezierCurveTo( 34, -6,  42,  6, 50,  0);
+    c.bezierCurveTo( 58, -5,  64,  4, bladeLen, 0);
+    c.stroke();
+
+    // ---- Bright white inner core ----
+    c.globalAlpha = 0.9;
+    c.lineWidth = bladeW * 0.45;
+    c.strokeStyle = '#ffffff';
+    c.shadowBlur = 8;
+    c.shadowColor = '#ffffff';
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.bezierCurveTo( 10, -6,  18,  6, 26,  0);
+    c.bezierCurveTo( 34, -6,  42,  6, 50,  0);
+    c.bezierCurveTo( 58, -5,  64,  4, bladeLen, 0);
+    c.stroke();
+
+    // ---- Tip glow spark ----
+    c.globalAlpha = 0.8 * pulse * attackBoost;
+    c.shadowBlur = 20 * attackBoost;
+    c.shadowColor = color;
+    c.fillStyle = '#ffffff';
+    c.beginPath();
+    c.arc(bladeLen, 0, 3.5 * attackBoost, 0, Math.PI * 2);
+    c.fill();
+
+    // ---- Hulu (hilt) ----
+    c.globalAlpha = 1;
+    c.shadowBlur = 10;
+    c.shadowColor = color;
+    c.fillStyle = '#2a1a00';
+    c.fillRect(-18, -5, 18, 10);
+    // Guard (sampir)
+    c.fillStyle = '#4a3000';
+    c.fillRect(-5, -9, 8, 18);
+    // Gold accent on guard
+    c.fillStyle = '#d4a017';
+    c.shadowBlur = 6;
+    c.shadowColor = '#d4a017';
+    c.fillRect(-4, -10, 6, 4);
+    c.fillRect(-4,  6, 6, 4);
+
+    c.globalAlpha = 1;
+    c.restore();
+
+    // ---- Attack sparks at tip ----
+    if (isAttacking && Math.random() < 0.4) {
+        const tipX = handX + dir * Math.cos(angle) * (bladeLen + 18);
+        const tipY = handY - Math.sin(angle) * (bladeLen + 18) * 0.5;
+        for (let si = 0; si < 3; si++) {
+            particles.push(new Particle({
+                x: tipX + (Math.random() - 0.5) * 12,
+                y: tipY + (Math.random() - 0.5) * 12,
+                vx: dir * (Math.random() * 5 + 2),
+                vy: (Math.random() - 0.5) * 4,
+                color: color,
+                radius: Math.random() * 2.5 + 1,
+                decay: 0.06
+            }));
+        }
+    }
+}
+
+
 class Particle {
     constructor({ x, y, vx, vy, color, radius, decay }) {
         this.x = x;
+
         this.y = y;
         this.vx = vx;
         this.vy = vy;
@@ -866,7 +1615,7 @@ class Sprite {
         this.scaleY = 1.0; // Dynamic scale for crouching
         
         // Base preset heights for scale calculation
-        const basePresetH = this.preset.name === 'Sang Syaitan' ? 178 : (this.preset.name === 'Cendana' ? 154 : (this.preset.name === 'Nadim' ? 122 : 145));
+        const basePresetH = this.preset.name === 'Sang Saka' ? 178 : (this.preset.name === 'Seri' ? 154 : (this.preset.name === 'Bujang' ? 122 : 145));
         this.presetScale = this.height / basePresetH;
         
         // Attributes
@@ -886,7 +1635,7 @@ class Sprite {
         this.isCrouching = false;
         this.facing = isP2 ? 'left' : 'right';
         
-        // Charge variable (specifically for Nadim/Budak Kuning)
+        // Charge variable (specifically for Bujang/Budak Kuning)
         this.chargeTimer = 0;
         this.chargeDashing = false;
         
@@ -921,7 +1670,7 @@ class Sprite {
         };
     }
 
-    drawCendanaSpecialEffect() {
+    drawSeriSpecialEffect() {
         const ext = this.facing === 'right' ? 1 : -1;
         const px = this.position.x;
         const py = this.position.y;
@@ -984,7 +1733,7 @@ class Sprite {
         c.restore();
     }
 
-    drawNadimSpecialEffect() {
+    drawBujangSpecialEffect() {
         const px = this.position.x;
         const py = this.position.y;
         const w = this.width;
@@ -1027,7 +1776,7 @@ class Sprite {
     }
 
     draw() {
-        const headRadius = (this.preset.name === 'Sang Syaitan' ? 22 : 14) * this.presetScale;
+        const headRadius = (this.preset.name === 'Sang Saka' ? 22 : 14) * this.presetScale;
         const px = this.position.x;
         const py = this.position.y;
         const w = this.width;
@@ -1054,8 +1803,8 @@ class Sprite {
             c.translate(-centerX, -centerY);
         }
 
-        // Nadim Sprite Rendering Engine
-        if (this.preset.name === 'Nadim' && nadimSpriteSheetLoaded) {
+        // Bujang Sprite Rendering Engine
+        if (this.preset.name === 'Bujang' && BujangSpriteSheetLoaded) {
             let col = 0;
             let row = 3; // Idle is (0,3)
             
@@ -1092,11 +1841,11 @@ class Sprite {
                 col = 0; row = 3; // Idle
             }
 
-            const cellW = nadimSpriteSheetWidth / 4;
-            const cellH = nadimSpriteSheetHeight / 4;
-            const scale = nadimSpriteSheetWidth / 1024;
+            const cellW = BujangSpriteSheetWidth / 4;
+            const cellH = BujangSpriteSheetHeight / 4;
+            const scale = BujangSpriteSheetWidth / 1024;
             
-            // Custom crop offsets to avoid cutoffs for Nadim:
+            // Custom crop offsets to avoid cutoffs for Bujang:
             // sx_offset = 16, sy_offset = 16, sw = 224, sh = 224
             const sx = Math.round(col * cellW + (16 * scale));
             const sy = Math.round(row * cellH + (16 * scale));
@@ -1117,19 +1866,26 @@ class Sprite {
             const dx = px - (drawW - w) / 2;
             const dy = py - (drawH - h);
 
-            c.drawImage(nadimTransparentCanvas, sx, sy, sw, sh, dx, dy, drawW, drawH);
+            c.drawImage(BujangTransparentCanvas, sx, sy, sw, sh, dx, dy, drawW, drawH);
             c.restore();
 
             if (this.chargeDashing) {
-                this.drawNadimSpecialEffect();
+                this.drawBujangSpecialEffect();
+            }
+
+            // Lightsaber Keris for Bujang
+            if (!this.isDead && !this.isKnockedDown) {
+                const kX = this.facing === 'right' ? px + w * 1.1 : px - w * 0.1;
+                const kY = py + h * 0.38;
+                drawLightsaberKeris(kX, kY, this.facing, this.color, this.isAttacking, Date.now());
             }
 
             c.restore(); // Restore outer rotation context save
             return; // Exit draw loop immediately to prevent fallback wireframe
         }
 
-        // Sang Syaitan Sprite Rendering Engine
-        if (this.preset.name === 'Sang Syaitan' && syaitanSpriteSheetLoaded) {
+        // Sang Saka Sprite Rendering Engine
+        if (this.preset.name === 'Sang Saka' && syaitanSpriteSheetLoaded) {
             let col = 0;
             let row = 3; // Idle is (0,3)
             
@@ -1166,7 +1922,7 @@ class Sprite {
             const cellH = syaitanSpriteSheetHeight / 4;
             const scale = syaitanSpriteSheetWidth / 1024;
             
-            // Custom crop offsets to avoid cutoffs for Sang Syaitan (wings & horns):
+            // Custom crop offsets to avoid cutoffs for Sang Saka (wings & horns):
             // sx_offset = 12, sy_offset = 12, sw = 232, sh = 232
             const sx = Math.round(col * cellW + (12 * scale));
             const sy = Math.round(row * cellH + (12 * scale));
@@ -1190,12 +1946,19 @@ class Sprite {
             c.drawImage(syaitanTransparentCanvas, sx, sy, sw, sh, dx, dy, drawW, drawH);
             c.restore();
 
+            // Lightsaber Keris for Sang Saka
+            if (!this.isDead && !this.isKnockedDown) {
+                const kX = this.facing === 'right' ? px + w * 1.15 : px - w * 0.15;
+                const kY = py + h * 0.35;
+                drawLightsaberKeris(kX, kY, this.facing, this.color, this.isAttacking, Date.now());
+            }
+
             c.restore(); // Restore outer rotation context save
             return; // Exit draw loop immediately to prevent fallback wireframe
         }
 
-        // Cendana Sprite Rendering Engine
-        if (this.preset.name === 'Cendana' && cendanaSpriteSheetLoaded) {
+        // Seri Sprite Rendering Engine
+        if (this.preset.name === 'Seri' && SeriSpriteSheetLoaded) {
             let col = 0;
             let row = 3; // Idle is (0,3)
             
@@ -1218,7 +1981,7 @@ class Sprite {
             } else if (this.velocity.y < 0) { // Jumping
                 col = 3; row = 1; // Leap / Mid-air
             } else if (this.velocity.x !== 0) {
-                // Animate Cendana's walk cycle across 4 frames in Row 0
+                // Animate Seri's walk cycle across 4 frames in Row 0
                 const walkFrame = Math.floor(Date.now() / 120) % 4;
                 col = walkFrame;
                 row = 0;
@@ -1228,11 +1991,11 @@ class Sprite {
                 col = 0; row = 3; // Idle
             }
 
-            const cellW = cendanaSpriteSheetWidth / 4;
-            const cellH = cendanaSpriteSheetHeight / 4;
-            const scale = cendanaSpriteSheetWidth / 1024;
+            const cellW = SeriSpriteSheetWidth / 4;
+            const cellH = SeriSpriteSheetHeight / 4;
+            const scale = SeriSpriteSheetWidth / 1024;
             
-            // Custom crop offsets to avoid cutoffs for Cendana:
+            // Custom crop offsets to avoid cutoffs for Seri:
             // sx_offset = 16, sy_offset = 10, sw = 224, sh = 236
             const sx = Math.round(col * cellW + (16 * scale));
             const sy = Math.round(row * cellH + (10 * scale));
@@ -1253,19 +2016,26 @@ class Sprite {
             const dx = px - (drawW - w) / 2;
             const dy = py - (drawH - h);
 
-            c.drawImage(cendanaTransparentCanvas, sx, sy, sw, sh, dx, dy, drawW, drawH);
+            c.drawImage(SeriTransparentCanvas, sx, sy, sw, sh, dx, dy, drawW, drawH);
             c.restore();
 
             if (this.isAttacking && this.attackType === 'special') {
-                this.drawCendanaSpecialEffect();
+                this.drawSeriSpecialEffect();
+            }
+
+            // Lightsaber Keris for Seri
+            if (!this.isDead && !this.isKnockedDown) {
+                const kX = this.facing === 'right' ? px + w * 1.0 : px;
+                const kY = py + h * 0.40;
+                drawLightsaberKeris(kX, kY, this.facing, this.color, this.isAttacking, Date.now());
             }
 
             c.restore(); // Restore outer rotation context save
             return; // Exit draw loop immediately to prevent fallback wireframe
         }
 
-        // Nirnama Sprite Rendering Engine
-        if (this.preset.name === 'Nirnama' && spriteSheetLoaded) {
+        // Awang Sprite Rendering Engine
+        if (this.preset.name === 'Awang' && spriteSheetLoaded) {
             let col = 0;
             let row = 0;
             
@@ -1333,6 +2103,13 @@ class Sprite {
             c.drawImage(transparentCanvas, sx, sy, sw, sh, dx, dy, drawW, drawH);
             c.restore();
 
+            // Lightsaber Keris for Awang
+            if (!this.isDead && !this.isKnockedDown) {
+                const kX = this.facing === 'right' ? px + w * 1.1 : px - w * 0.1;
+                const kY = py + h * 0.38;
+                drawLightsaberKeris(kX, kY, this.facing, this.color, this.isAttacking, Date.now());
+            }
+
             c.restore(); // Restore outer rotation context save
             return; // Exit draw loop immediately to prevent fallback wireframe
         }
@@ -1370,7 +2147,7 @@ class Sprite {
         c.stroke();
         
         // Character Headgear Custom Decorations
-        if (this.preset.name === 'Sang Syaitan') {
+        if (this.preset.name === 'Sang Saka') {
             // Demon Horns
             c.save();
             c.strokeStyle = '#aa00ff';
@@ -1382,7 +2159,7 @@ class Sprite {
             c.quadraticCurveTo(centerX + 24, headY - 36, centerX + 26, headY - 26);
             c.stroke();
             c.restore();
-        } else if (this.preset.name === 'Nirnama') {
+        } else if (this.preset.name === 'Awang') {
             // Tanjak (Traditional Headwrap)
             c.save();
             c.fillStyle = this.color + '44';
@@ -1395,7 +2172,7 @@ class Sprite {
             c.fill();
             c.stroke();
             c.restore();
-        } else if (this.preset.name === 'Cendana') {
+        } else if (this.preset.name === 'Seri') {
             // Neck scarf wraps and trailing tails
             c.save();
             c.strokeStyle = '#00ffcc';
@@ -1447,7 +2224,7 @@ class Sprite {
         c.stroke();
         c.restore();
 
-        if (this.preset.name === 'Sang Syaitan') {
+        if (this.preset.name === 'Sang Saka') {
             // Extra shoulder spikes
             c.beginPath();
             c.moveTo(centerX - shWidth, shoulderY);
@@ -1484,8 +2261,8 @@ class Sprite {
                     lHand = { x: centerX - w * 1.3, y: py + h * 0.5 };
                 }
                 
-                // Cendana's scarf line extension
-                if (this.preset.name === 'Cendana') {
+                // Seri's scarf line extension
+                if (this.preset.name === 'Seri') {
                     c.save();
                     c.strokeStyle = '#00ffcc';
                     c.shadowColor = '#00ffcc';
@@ -1497,16 +2274,16 @@ class Sprite {
                     c.restore();
                 }
             } else if (this.attackType === 'special') {
-                if (this.preset.name === 'Nirnama') {
+                if (this.preset.name === 'Awang') {
                     lHand = { x: centerX + ext * 40, y: shoulderY + 5 };
                     rHand = { x: centerX + ext * 45, y: shoulderY - 5 };
-                } else if (this.preset.name === 'Cendana') {
+                } else if (this.preset.name === 'Seri') {
                     rHand = { x: centerX + ext * 180, y: shoulderY };
                     rElbow = { x: centerX + ext * 90, y: shoulderY };
-                } else if (this.preset.name === 'Nadim') {
+                } else if (this.preset.name === 'Bujang') {
                     lHand = { x: centerX - ext * 20, y: py + h * 0.4 };
                     rHand = { x: centerX + ext * 70, y: shoulderY };
-                } else if (this.preset.name === 'Sang Syaitan') {
+                } else if (this.preset.name === 'Sang Saka') {
                     lElbow = { x: centerX - w * 0.8, y: shoulderY + 10 };
                     lHand = { x: centerX - w * 0.9, y: py + h * 0.6 };
                     rElbow = { x: centerX + w * 0.8, y: shoulderY + 10 };
@@ -1544,7 +2321,7 @@ class Sprite {
         c.lineTo(centerX + pelWidth, pelvisY);
         c.stroke();
 
-        if (this.preset.name === 'Nadim') {
+        if (this.preset.name === 'Bujang') {
             // Waist sash belt decoration
             c.save();
             c.fillStyle = '#ffea0033';
@@ -1598,27 +2375,50 @@ class Sprite {
         c.fill();
         c.restore();
 
-        // Draw weapon details on Nirnama
-        if (this.preset.name === 'Nirnama' && !this.isCrouching && !this.isDead && !this.isKnockedDown) {
-            c.save();
-            c.strokeStyle = '#ffcc00';
-            c.shadowColor = '#ffcc00';
-            c.lineWidth = 2.5;
-            c.beginPath();
-            c.moveTo(centerX - 4, pelvisY - 10);
-            c.lineTo(centerX - 12, pelvisY - 32);
-            c.stroke();
-            c.restore();
+        // ====== LIGHTSABER KERIS â€” drawn for all characters ======
+        if (!this.isDead && !this.isKnockedDown) {
+            const now = Date.now();
+            // Determine the dominant hand based on facing and attack state
+            let kerisHandX, kerisHandY;
+
+            if (this.isAttacking) {
+                // Attacking: keris in the forward (dominant attack) hand
+                if (this.facing === 'right') {
+                    kerisHandX = rHand.x;
+                    kerisHandY = rHand.y;
+                } else {
+                    kerisHandX = lHand.x;
+                    kerisHandY = lHand.y;
+                }
+            } else {
+                // Idle/walking: keris held in dominant hand at side
+                if (this.facing === 'right') {
+                    kerisHandX = rHand.x - 8;
+                    kerisHandY = rHand.y + 4;
+                } else {
+                    kerisHandX = lHand.x + 8;
+                    kerisHandY = lHand.y + 4;
+                }
+            }
+
+            drawLightsaberKeris(
+                kerisHandX,
+                kerisHandY,
+                this.facing,
+                this.color,
+                this.isAttacking,
+                now
+            );
         }
 
-        // Speed lines trail / Yellow glow for Nadim lunge
-        if (this.preset.name === 'Nadim' && this.chargeDashing) {
-            this.drawNadimSpecialEffect();
+        // Speed lines trail / Yellow glow for Bujang lunge
+        if (this.preset.name === 'Bujang' && this.chargeDashing) {
+            this.drawBujangSpecialEffect();
         }
 
-        // Draw Cendana whip/selendang in wireframe mode
-        if (this.preset.name === 'Cendana' && this.isAttacking && this.attackType === 'special') {
-            this.drawCendanaSpecialEffect();
+        // Draw Seri whip/selendang in wireframe mode
+        if (this.preset.name === 'Seri' && this.isAttacking && this.attackType === 'special') {
+            this.drawSeriSpecialEffect();
         }
 
         c.restore();
@@ -1737,18 +2537,18 @@ class Sprite {
             // Reset special flag
             this.projectileSpawned = false;
             
-            if (this.preset.name === 'Nirnama') {
+            if (this.preset.name === 'Awang') {
                 // Fireball stance
                 this.attackBox.width = this.preset.range;
                 activeFrames = 180;
                 cooldownFrames = 30;
-            } else if (this.preset.name === 'Cendana') {
+            } else if (this.preset.name === 'Seri') {
                 // Scarf sweep
                 this.attackBox.width = this.preset.range * 2.2; // Huge reach
                 this.attackBox.height = 50 * this.presetScale;
                 activeFrames = 250;
                 cooldownFrames = 40;
-            } else if (this.preset.name === 'Nadim') {
+            } else if (this.preset.name === 'Bujang') {
                 // Charge Dash
                 this.chargeDashing = true;
                 this.attackBox.width = this.preset.range;
@@ -1757,7 +2557,7 @@ class Sprite {
                 // Move player at high velocity
                 const dir = this.facing === 'right' ? 1 : -1;
                 this.velocity.x = dir * 21;
-            } else if (this.preset.name === 'Sang Syaitan') {
+            } else if (this.preset.name === 'Sang Saka') {
                 // Close command grab
                 this.attackBox.width = 45; // very short range
                 this.attackBox.height = 100 * this.presetScale;
@@ -1931,10 +2731,10 @@ function updateKeyLogUI(elementId, history) {
         span.className = 'key-badge';
         
         let label = input.key;
-        if (label === 'arrowup') label = '▲';
-        else if (label === 'arrowdown') label = '▼';
-        else if (label === 'arrowleft') label = '◀';
-        else if (label === 'arrowright') label = '▶';
+        if (label === 'arrowup') label = 'â–²';
+        else if (label === 'arrowdown') label = 'â–¼';
+        else if (label === 'arrowleft') label = 'â—€';
+        else if (label === 'arrowright') label = 'â–¶';
         else if (label === ' ') label = 'SPC';
         
         span.innerText = label;
@@ -1965,33 +2765,33 @@ function checkComboP1() {
     
     // 1. QCF (Quarter Circle Forward): Down, Down+Right, Right + Attack (s, d, f)
     if (sequence.includes('sdf') || sequence.includes('sf')) {
-        if (player1.preset.name === 'Nirnama') {
+        if (player1.preset.name === 'Awang') {
             player1.attack('special');
-            showComboFeedback('p1ComboText', 'PUKULAN ANGIN!');
+            showComboFeedback('p1ComboText', 'TEBASAN AWANG!');
             p1InputHistory.length = 0; // Clear buffer
         }
     } 
     // 2. QCB (Quarter Circle Backward): Down, Down+Left, Left + Attack (s, a, f)
     else if (sequence.includes('saf') || sequence.includes('sf')) {
-        if (player1.preset.name === 'Cendana') {
+        if (player1.preset.name === 'Seri') {
             player1.attack('special');
-            showComboFeedback('p1ComboText', 'TETHER STRIKE!');
+            showComboFeedback('p1ComboText', 'SAMBAR SERI!');
             p1InputHistory.length = 0;
         }
     } 
     // 3. Double Down: Down, Down + Kick (s, s, g)
     else if (sequence.includes('ssg') || sequence.includes('sg')) {
-        if (player1.preset.name === 'Sang Syaitan') {
+        if (player1.preset.name === 'Sang Saka') {
             player1.attack('special');
-            showComboFeedback('p1ComboText', 'GENGGAMAN MAUT!');
+            showComboFeedback('p1ComboText', 'SAMBAR SAKA!');
             p1InputHistory.length = 0;
         }
     }
     // 4. Forward, Forward + Kick (d, d, g if facing right / a, a, g if facing left)
     const fwdKeyP1 = player1.facing === 'right' ? 'd' : 'a';
-    if (sequence.includes(fwdKeyP1 + fwdKeyP1 + 'g') && player1.preset.name === 'Nadim') {
+    if (sequence.includes(fwdKeyP1 + fwdKeyP1 + 'g') && player1.preset.name === 'Bujang') {
         player1.attack('special');
-        showComboFeedback('p1ComboText', 'LARIAN KUNING!');
+        showComboFeedback('p1ComboText', 'LARIAN BUJANG!');
         p1InputHistory.length = 0;
     }
 }
@@ -2007,28 +2807,28 @@ function checkComboP2() {
     const left = 'arrowleft';
     
     // QCF: Down, Right + K (Light Attack)
-    if ((sequence.includes(down + right + 'k') || sequence.includes(down + 'k')) && player2.preset.name === 'Nirnama') {
+    if ((sequence.includes(down + right + 'k') || sequence.includes(down + 'k')) && player2.preset.name === 'Awang') {
         player2.attack('special');
-        showComboFeedback('p2ComboText', 'PUKULAN ANGIN!');
+        showComboFeedback('p2ComboText', 'TEBASAN AWANG!');
         p2InputHistory.length = 0;
     }
     // QCB: Down, Left + K (Light Attack)
-    else if ((sequence.includes(down + left + 'k') || sequence.includes(down + 'k')) && player2.preset.name === 'Cendana') {
+    else if ((sequence.includes(down + left + 'k') || sequence.includes(down + 'k')) && player2.preset.name === 'Seri') {
         player2.attack('special');
-        showComboFeedback('p2ComboText', 'TETHER STRIKE!');
+        showComboFeedback('p2ComboText', 'SAMBAR SERI!');
         p2InputHistory.length = 0;
     }
     // Double Down + L (Heavy Attack)
-    else if (sequence.includes(down + down + 'l') && player2.preset.name === 'Sang Syaitan') {
+    else if (sequence.includes(down + down + 'l') && player2.preset.name === 'Sang Saka') {
         player2.attack('special');
-        showComboFeedback('p2ComboText', 'GENGGAMAN MAUT!');
+        showComboFeedback('p2ComboText', 'SAMBAR SAKA!');
         p2InputHistory.length = 0;
     }
     // Forward, Forward + Kick (right, right, l if facing right / left, left, l if facing left)
     const fwdKeyP2 = player2.facing === 'right' ? right : left;
-    if (sequence.includes(fwdKeyP2 + fwdKeyP2 + 'l') && player2.preset.name === 'Nadim') {
+    if (sequence.includes(fwdKeyP2 + fwdKeyP2 + 'l') && player2.preset.name === 'Bujang') {
         player2.attack('special');
-        showComboFeedback('p2ComboText', 'LARIAN KUNING!');
+        showComboFeedback('p2ComboText', 'LARIAN BUJANG!');
         p2InputHistory.length = 0;
     }
 }
@@ -2092,9 +2892,9 @@ function processInputs() {
         } else if (keysPressed['r']) {
             // Quick easy shortcut special
             player1.attack('special');
-            const pName = player1.preset.name === 'Nirnama' ? 'PUKULAN ANGIN!' : 
-                          player1.preset.name === 'Cendana' ? 'TETHER STRIKE!' : 
-                          player1.preset.name === 'Nadim' ? 'LARIAN KUNING!' : 'GENGGAMAN MAUT!';
+            const pName = player1.preset.name === 'Awang' ? 'TEBASAN AWANG!' : 
+                          player1.preset.name === 'Seri' ? 'SAMBAR SERI!' : 
+                          player1.preset.name === 'Bujang' ? 'LARIAN BUJANG!' : 'SAMBAR SAKA!';
             showComboFeedback('p1ComboText', pName);
             keysPressed['r'] = false;
         }
@@ -2139,9 +2939,9 @@ function processInputs() {
                 keysPressed['l'] = false;
             } else if (keysPressed['i']) {
                 player2.attack('special');
-                const pName = player2.preset.name === 'Nirnama' ? 'PUKULAN ANGIN!' :
-                              player2.preset.name === 'Cendana' ? 'TETHER STRIKE!' : 
-                              player2.preset.name === 'Nadim' ? 'LARIAN KUNING!' : 'GENGGAMAN MAUT!';
+                const pName = player2.preset.name === 'Awang' ? 'TEBASAN AWANG!' :
+                              player2.preset.name === 'Seri' ? 'SAMBAR SERI!' : 
+                              player2.preset.name === 'Bujang' ? 'LARIAN BUJANG!' : 'SAMBAR SAKA!';
                 showComboFeedback('p2ComboText', pName);
                 keysPressed['i'] = false;
             }
@@ -2191,9 +2991,9 @@ function updateCPUAI() {
 
         // High range projectile attacks
         if (cpuActionTimer % 90 === 0 && Math.random() < 0.4) {
-            if (player2.preset.name === 'Nirnama') {
+            if (player2.preset.name === 'Awang') {
                 player2.attack('special');
-                showComboFeedback('p2ComboText', 'PUKULAN ANGIN!');
+                showComboFeedback('p2ComboText', 'TEBASAN AWANG!');
             }
         }
     } else if (distance > 80 && distance <= 250) {
@@ -2209,12 +3009,12 @@ function updateCPUAI() {
                 }
             } else if (roll < 0.65) {
                 // Special attacks
-                if (player2.preset.name === 'Cendana') {
+                if (player2.preset.name === 'Seri') {
                     player2.attack('special');
-                    showComboFeedback('p2ComboText', 'TETHER STRIKE!');
-                } else if (player2.preset.name === 'Nadim') {
+                    showComboFeedback('p2ComboText', 'SAMBAR SERI!');
+                } else if (player2.preset.name === 'Bujang') {
                     player2.attack('special');
-                    showComboFeedback('p2ComboText', 'LARIAN KUNING!');
+                    showComboFeedback('p2ComboText', 'LARIAN BUJANG!');
                 }
             } else {
                 // Just keep walking in
@@ -2231,10 +3031,10 @@ function updateCPUAI() {
             } else if (roll < 0.8) {
                 player2.attack('heavy');
             } else {
-                // Sang Syaitan Grab AI
-                if (player2.preset.name === 'Sang Syaitan') {
+                // Sang Saka Grab AI
+                if (player2.preset.name === 'Sang Saka') {
                     player2.attack('special');
-                    showComboFeedback('p2ComboText', 'GENGGAMAN MAUT!');
+                    showComboFeedback('p2ComboText', 'SAMBAR SAKA!');
                 } else {
                     player2.attack('light');
                 }
@@ -2305,17 +3105,17 @@ function checkCombatCollisions() {
                 dmg = Math.round(player1.baseDamage * 1.35);
                 stun = 30;
             } else if (player1.attackType === 'special') {
-                if (player1.preset.name === 'Nirnama') {
+                if (player1.preset.name === 'Awang') {
                     // Fireball is separate, but direct sword push does some damage
                     dmg = Math.round(player1.baseDamage * 0.4);
-                } else if (player1.preset.name === 'Cendana') {
+                } else if (player1.preset.name === 'Seri') {
                     dmg = Math.round(player1.baseDamage * 1.2);
                     stun = 35;
-                } else if (player1.preset.name === 'Nadim') {
+                } else if (player1.preset.name === 'Bujang') {
                     dmg = Math.round(player1.baseDamage * 1.5);
                     stun = 40;
                     unblockable = true; // Larian Kuning breaks blocks!
-                } else if (player1.preset.name === 'Sang Syaitan') {
+                } else if (player1.preset.name === 'Sang Saka') {
                     dmg = Math.round(player1.baseDamage * 1.8);
                     stun = 50;
                     unblockable = true; // Command grab is unblockable!
@@ -2328,7 +3128,7 @@ function checkCombatCollisions() {
     }
 
     // ------------------ PLAYER 1 PROJECTILE SPAWN ------------------
-    if (player1.isAttacking && player1.attackType === 'special' && player1.preset.name === 'Nirnama' && !player1.projectileSpawned) {
+    if (player1.isAttacking && player1.attackType === 'special' && player1.preset.name === 'Awang' && !player1.projectileSpawned) {
         player1.projectileSpawned = true;
         const dir = player1.facing === 'right' ? 1 : -1;
         projectiles.push(new Projectile({
@@ -2365,16 +3165,16 @@ function checkCombatCollisions() {
                 dmg = Math.round(player2.baseDamage * 1.35);
                 stun = 30;
             } else if (player2.attackType === 'special') {
-                if (player2.preset.name === 'Nirnama') {
+                if (player2.preset.name === 'Awang') {
                     dmg = Math.round(player2.baseDamage * 0.4);
-                } else if (player2.preset.name === 'Cendana') {
+                } else if (player2.preset.name === 'Seri') {
                     dmg = Math.round(player2.baseDamage * 1.2);
                     stun = 35;
-                } else if (player2.preset.name === 'Nadim') {
+                } else if (player2.preset.name === 'Bujang') {
                     dmg = Math.round(player2.baseDamage * 1.5);
                     stun = 40;
                     unblockable = true;
-                } else if (player2.preset.name === 'Sang Syaitan') {
+                } else if (player2.preset.name === 'Sang Saka') {
                     dmg = Math.round(player2.baseDamage * 1.8);
                     stun = 50;
                     unblockable = true;
@@ -2387,7 +3187,7 @@ function checkCombatCollisions() {
     }
 
     // ------------------ PLAYER 2 PROJECTILE SPAWN ------------------
-    if (player2.isAttacking && player2.attackType === 'special' && player2.preset.name === 'Nirnama' && !player2.projectileSpawned) {
+    if (player2.isAttacking && player2.attackType === 'special' && player2.preset.name === 'Awang' && !player2.projectileSpawned) {
         player2.projectileSpawned = true;
         const dir = player2.facing === 'right' ? 1 : -1;
         projectiles.push(new Projectile({
@@ -2485,7 +3285,7 @@ function initGame() {
     });
 
     player2 = new Sprite({
-        position: { x: CANVAS_WIDTH - 180 - (p2Data.name === 'Sang Syaitan' ? 65 : 50), y: 100 },
+        position: { x: CANVAS_WIDTH - 180 - (p2Data.name === 'Sang Saka' ? 65 : 50), y: 100 },
         velocity: { x: 0, y: 0 },
         color: p2Data.color,
         characterPreset: p2Data,
@@ -2781,40 +3581,33 @@ function gameLoop() {
 }
 
 function drawArenaBackground() {
+    const t = Date.now();
+
+    // Draw procedural Malacca stage background based on currentStageId
+    // These backgrounds fully cover the canvas, so we don't need stageBgLoaded guard
+    switch (currentStageId) {
+        case 'pelabuhan': drawBgPelabuhan(t); break;
+        case 'istana':    drawBgIstana(t);    break;
+        case 'hutan':     drawBgHutan(t);     break;
+        case 'masjid':    drawBgMasjid(t);    break;
+        default:          drawBgPelabuhan(t); break;
+    }
+
+    // If a custom image background is also loaded, overlay it at reduced opacity
     if (stageBgLoaded) {
-        c.drawImage(stageBgImg, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-    } else {
-        // Solid background
-        c.fillStyle = '#0f1322';
-        c.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-
-        // Grid details (horizontal & perspective vertical lines)
         c.save();
-        c.strokeStyle = 'rgba(50, 100, 255, 0.08)';
-        c.lineWidth = 1;
-
-        const gridSize = 40;
-        // Horizontal lines
-        for (let y = 0; y < CANVAS_HEIGHT; y += gridSize) {
-            c.beginPath();
-            c.moveTo(0, y);
-            c.lineTo(CANVAS_WIDTH, y);
-            c.stroke();
-        }
-        // Vertical lines
-        for (let x = 0; x < CANVAS_WIDTH; x += gridSize) {
-            c.beginPath();
-            c.moveTo(x, 0);
-            c.lineTo(x, CANVAS_HEIGHT);
-            c.stroke();
-        }
+        c.globalAlpha = 0.25;
+        c.drawImage(stageBgImg, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        c.globalAlpha = 1;
         c.restore();
     }
 
-    // Traditional Malay border motifs (Visual borders)
+    // Traditional Malay gold border motifs
     c.save();
-    c.strokeStyle = 'rgba(255, 204, 0, 0.15)'; // Golden accent lines
+    const borderPulse = 0.12 + 0.06 * Math.sin(t * 0.002);
+    c.strokeStyle = `rgba(255, 200, 60, ${borderPulse})`;
     c.lineWidth = 4;
+    // Outer rectangle
     c.beginPath();
     c.moveTo(10, 10);
     c.lineTo(CANVAS_WIDTH - 10, 10);
@@ -2822,25 +3615,38 @@ function drawArenaBackground() {
     c.lineTo(10, CANVAS_HEIGHT - 10);
     c.closePath();
     c.stroke();
+    // Inner corner flourishes
+    c.strokeStyle = `rgba(255, 200, 60, ${borderPulse * 1.5})`;
+    c.lineWidth = 2;
+    const cornerSize = 28;
+    // Top-left
+    c.beginPath(); c.moveTo(10, 10 + cornerSize); c.lineTo(10, 10); c.lineTo(10 + cornerSize, 10); c.stroke();
+    // Top-right
+    c.beginPath(); c.moveTo(CANVAS_WIDTH - 10 - cornerSize, 10); c.lineTo(CANVAS_WIDTH - 10, 10); c.lineTo(CANVAS_WIDTH - 10, 10 + cornerSize); c.stroke();
+    // Bottom-left
+    c.beginPath(); c.moveTo(10, CANVAS_HEIGHT - 10 - cornerSize); c.lineTo(10, CANVAS_HEIGHT - 10); c.lineTo(10 + cornerSize, CANVAS_HEIGHT - 10); c.stroke();
+    // Bottom-right
+    c.beginPath(); c.moveTo(CANVAS_WIDTH - 10 - cornerSize, CANVAS_HEIGHT - 10); c.lineTo(CANVAS_WIDTH - 10, CANVAS_HEIGHT - 10); c.lineTo(CANVAS_WIDTH - 10, CANVAS_HEIGHT - 10 - cornerSize); c.stroke();
     c.restore();
 
-    // Draw solid floor
+    // Floor: the procedural backgrounds each draw their own floor,
+    // so we only add a transparent overlay + glowing stage line
     c.save();
-    if (stageBgLoaded) {
-        // Translucent dark ground overlay so custom backgrounds show through
-        c.fillStyle = 'rgba(28, 35, 58, 0.4)';
-    } else {
-        c.fillStyle = '#1c233a';
-    }
-    c.shadowBlur = 15;
-    c.shadowColor = '#000000';
+    c.fillStyle = 'rgba(0, 0, 0, 0.18)';
     c.fillRect(0, CANVAS_HEIGHT - FLOOR_HEIGHT, CANVAS_WIDTH, FLOOR_HEIGHT);
 
-    // Floor surface glowing line
-    c.strokeStyle = '#3b82f6';
+    // Floor surface glowing line â€” golden/amber themed for Malacca
+    const floorColors = {
+        pelabuhan: '#d4a017', // warm amber â€” dock wood
+        istana:    '#d4a017', // golden
+        hutan:     '#44bb44', // jungle green
+        masjid:    '#c8a000'  // mosque gold
+    };
+    const floorColor = floorColors[currentStageId] || '#d4a017';
+    c.strokeStyle = floorColor;
     c.lineWidth = 3;
-    c.shadowBlur = 10;
-    c.shadowColor = '#3b82f6';
+    c.shadowBlur = 14;
+    c.shadowColor = floorColor;
     c.beginPath();
     c.moveTo(0, CANVAS_HEIGHT - FLOOR_HEIGHT);
     c.lineTo(CANVAS_WIDTH, CANVAS_HEIGHT - FLOOR_HEIGHT);

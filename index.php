@@ -132,35 +132,35 @@ if ($isMobile) {
                 <div id="combosTab" class="tab-content">
                     <div class="combo-list">
                         <div class="combo-item">
-                            <span class="char-badge badge-nirnama">Nirnama</span>
+                            <span class="char-badge badge-nirnama">Awang</span>
                             <div class="combo-details">
-                                <h4>Pukulan Angin (Hadouken Wave)</h4>
+                                <h4>Tebasan Awang (Blade Wave)</h4>
                                 <p class="combo-keys">S ➔ S+D ➔ D + F (Bawah, Bawah-Kanan, Kanan + Punch) / R</p>
-                                <p class="combo-desc">Melancarkan gelombang tenaga merah merentasi skrin.</p>
+                                <p class="combo-desc">Melancarkan gelombang tenaga ungu merentasi skrin.</p>
                             </div>
                         </div>
                         <div class="combo-item">
-                            <span class="char-badge badge-cendana">Cendana</span>
+                            <span class="char-badge badge-cendana">Seri</span>
                             <div class="combo-details">
-                                <h4>Tether Strike (Scarf Sweep)</h4>
+                                <h4>Sambar Seri (Scarf Sweep)</h4>
                                 <p class="combo-keys">S ➔ S+A ➔ A + F (Bawah, Bawah-Kiri, Kiri + Punch) / R</p>
                                 <p class="combo-desc">Menghulurkan selendang sakti jarak jauh untuk menyerang dan menolak musuh.</p>
                             </div>
                         </div>
                         <div class="combo-item">
-                            <span class="char-badge badge-nadim">Nadim / Budak Kuning</span>
+                            <span class="char-badge badge-nadim">Bujang</span>
                             <div class="combo-details">
-                                <h4>Larian Kuning (Dash Charge)</h4>
+                                <h4>Larian Bujang (Dash Charge)</h4>
                                 <p class="combo-keys">D ➔ D + G (Kanan, Kanan + Kick) / R</p>
                                 <p class="combo-desc">Larian deras yang melanggar dan memecahkan benteng pertahanan (block-breaker).</p>
                             </div>
                         </div>
                         <div class="combo-item">
-                            <span class="char-badge badge-syaitan">Sang Syaitan</span>
+                            <span class="char-badge badge-syaitan">Sang Saka</span>
                             <div class="combo-details">
-                                <h4>Genggaman Maut (Command Grab)</h4>
+                                <h4>Sambar Saka (Command Grab)</h4>
                                 <p class="combo-keys">S ➔ S + G (Bawah, Bawah + Kick) / R</p>
-                                <p class="combo-desc">Serangan cengkaman dekat yang tidak boleh diadang (unblockable grab) & menghempas musuh.</p>
+                                <p class="combo-desc">Serangan cengkaman dekat yang tidak boleh diadang (unblockable grab) &amp; menghempas musuh.</p>
                             </div>
                         </div>
                     </div>
@@ -177,7 +177,7 @@ if ($isMobile) {
                 <div class="select-panels">
                     <!-- Player 1 Selection -->
                     <div class="player-select-panel" id="p1SelectPanel">
-                        <h3>Player 1: <span id="p1SelectedName">Nirnama</span></h3>
+                        <h3>Player 1: <span id="p1SelectedName">Awang</span></h3>
                         <div class="char-avatar-container">
                             <div class="char-preview-box" id="p1Preview" style="background-color: red;">
                                 <!-- Will draw skeleton dynamically -->
@@ -193,30 +193,30 @@ if ($isMobile) {
                     <!-- Characters List -->
                     <div class="char-list-grid">
                         <div class="char-card selected" data-char="nirnama" onclick="selectChar('nirnama')">
-                            <div class="char-color-indicator" style="background-color: red;"></div>
+                            <div class="char-color-indicator" style="background-color: #aa00ff;"></div>
                             <div class="char-info">
-                                <h4>Nirnama</h4>
+                                <h4>Awang</h4>
                                 <p>Balanced / Shoto</p>
                             </div>
                         </div>
                         <div class="char-card" data-char="cendana" onclick="selectChar('cendana')">
                             <div class="char-color-indicator" style="background-color: #00ff66;"></div>
                             <div class="char-info">
-                                <h4>Cendana</h4>
+                                <h4>Seri</h4>
                                 <p>Zoner / Mid-Range</p>
                             </div>
                         </div>
                         <div class="char-card" data-char="nadim" onclick="selectChar('nadim')">
                             <div class="char-color-indicator" style="background-color: yellow;"></div>
                             <div class="char-info">
-                                <h4>Nadim</h4>
+                                <h4>Bujang</h4>
                                 <p>Rushdown / Agile</p>
                             </div>
                         </div>
                         <div class="char-card" data-char="syaitan" onclick="selectChar('syaitan')">
-                            <div class="char-color-indicator" style="background-color: #aa00ff;"></div>
+                            <div class="char-color-indicator" style="background-color: #ff3333;"></div>
                             <div class="char-info">
-                                <h4>Sang Syaitan</h4>
+                                <h4>Sang Saka</h4>
                                 <p>Heavy Grappler (Boss)</p>
                             </div>
                         </div>
@@ -224,7 +224,7 @@ if ($isMobile) {
 
                     <!-- Player 2 / CPU Selection -->
                     <div class="player-select-panel" id="p2SelectPanel">
-                        <h3><span id="p2PanelTitle">CPU</span>: <span id="p2SelectedName">Cendana</span></h3>
+                        <h3><span id="p2PanelTitle">CPU</span>: <span id="p2SelectedName">Bujang</span></h3>
                         <div class="char-avatar-container">
                             <div class="char-preview-box" id="p2Preview" style="background-color: #00ff66;">
                                 <!-- Will draw skeleton dynamically -->
@@ -251,8 +251,8 @@ if ($isMobile) {
                 <!-- P1 Info -->
                 <div class="hud-player p1-hud">
                     <div class="player-meta">
-                        <span class="hud-name" id="hudP1Name">Nirnama (P1)</span>
-                        <span class="hud-char" id="hudP1Char">Nirnama</span>
+                        <span class="hud-name" id="hudP1Name">Awang (P1)</span>
+                        <span class="hud-char" id="hudP1Char">Awang</span>
                     </div>
                     <div class="health-bar-container">
                         <div class="health-bar-fill" id="p1HealthBar"></div>
@@ -274,7 +274,7 @@ if ($isMobile) {
                 <div class="hud-player p2-hud">
                     <div class="player-meta text-right">
                         <span class="hud-name" id="hudP2Name">CPU</span>
-                        <span class="hud-char" id="hudP2Char">Cendana</span>
+                        <span class="hud-char" id="hudP2Char">Bujang</span>
                     </div>
                     <div class="health-bar-container">
                         <div class="health-bar-fill" id="p2HealthBar"></div>
@@ -339,13 +339,13 @@ if ($isMobile) {
                     <div class="result-stat-item">
                         <span class="label">Pemain 1</span>
                         <span class="val" id="resP1Name">Ali</span>
-                        <span class="val text-small" id="resP1Char">Nirnama</span>
+                        <span class="val text-small" id="resP1Char">Awang</span>
                     </div>
                     <div class="vs-text">VS</div>
                     <div class="result-stat-item">
                         <span class="label">Pemain 2 / CPU</span>
                         <span class="val" id="resP2Name">CPU</span>
-                        <span class="val text-small" id="resP2Char">Cendana</span>
+                        <span class="val text-small" id="resP2Char">Bujang</span>
                     </div>
                 </div>
 
