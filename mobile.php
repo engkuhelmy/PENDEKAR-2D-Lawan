@@ -19,7 +19,7 @@ if (!$isMobile) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Nirnama: Rentak Pendekar - Mobile Edition</title>
+    <title>PENDEKAR - Pertarungan 2D Keris Lightsaber (Mobile)</title>
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -543,8 +543,8 @@ if (!$isMobile) {
                 <!-- ================= LOGIN / REGISTRATION SCREEN ================= -->
                 <div id="loginScreen" class="screen-overlay active">
                     <div class="glass-card login-card">
-                        <h1 class="game-logo">NIRNAMA</h1>
-                        <h2 class="sub-logo">RENTAK PENDEKAR</h2>
+                        <h1 class="game-logo">PENDEKAR</h1>
+                        <h2 class="sub-logo">PERLAWANAN KERIS LIGHTSABER 1511</h2>
                         <p class="description">Sediakan diri anda untuk pertarungan pendekar Tanah Melayu!</p>
                         
                         <form id="loginForm" class="login-form">
@@ -561,7 +561,7 @@ if (!$isMobile) {
                 <!-- ================= MAIN MENU SCREEN ================= -->
                 <div id="mainMenuScreen" class="screen-overlay">
                     <div class="glass-card menu-card">
-                        <h1 class="logo-text-glow">NIRNAMA</h1>
+                        <h1 class="logo-text-glow">PENDEKAR</h1>
                         <p class="welcome-text">Selamat datang, <span id="displayPlayerName" class="highlight-text">Pahlawan</span></p>
                         
                         <div class="menu-buttons">
@@ -626,30 +626,30 @@ if (!$isMobile) {
                         <div id="combosTab" class="tab-content">
                             <div class="combo-list">
                                 <div class="combo-item">
-                                    <span class="char-badge badge-nirnama">Nirnama</span>
+                                    <span class="char-badge badge-awang">Awang</span>
                                     <div class="combo-details">
-                                        <h4>Pukulan Angin (Hadouken)</h4>
+                                        <h4>Tebasan Awang (Blade Wave)</h4>
                                         <p class="combo-keys">▼ ➔ ▼▶ ➔ ▶ + T / Butang K</p>
                                     </div>
                                 </div>
                                 <div class="combo-item">
-                                    <span class="char-badge badge-cendana">Cendana</span>
+                                    <span class="char-badge badge-seri">Seri</span>
                                     <div class="combo-details">
-                                        <h4>Tether Strike (Sweep)</h4>
+                                        <h4>Sambar Seri (Scarf Sweep)</h4>
                                         <p class="combo-keys">▼ ➔ ▼◀ ➔ ◀ + T / Butang K</p>
                                     </div>
                                 </div>
                                 <div class="combo-item">
-                                    <span class="char-badge badge-nadim">Nadim</span>
+                                    <span class="char-badge badge-bujang">Bujang</span>
                                     <div class="combo-details">
-                                         <h4>Larian Kuning (Dash)</h4>
+                                         <h4>Larian Bujang (Dash Charge)</h4>
                                          <p class="combo-keys">▶ ➔ ▶ + S / Butang K</p>
                                      </div>
                                 </div>
                                 <div class="combo-item">
-                                    <span class="char-badge badge-syaitan">Sang Syaitan</span>
+                                    <span class="char-badge badge-sangsaka">Sang Saka</span>
                                     <div class="combo-details">
-                                        <h4>Genggaman Maut (Grab)</h4>
+                                        <h4>Sambar Saka (Command Grab)</h4>
                                         <p class="combo-keys">▼ ➔ ▼ + S / Butang K</p>
                                     </div>
                                 </div>
@@ -667,9 +667,9 @@ if (!$isMobile) {
                         <div class="select-panels">
                             <!-- Player 1 Selection -->
                             <div class="player-select-panel" id="p1SelectPanel">
-                                <h3>P1: <span id="p1SelectedName">Nirnama</span></h3>
+                                <h3>P1: <span id="p1SelectedName">Awang</span></h3>
                                 <div class="char-avatar-container">
-                                    <div class="char-preview-box" id="p1Preview" style="background-color: red;"></div>
+                                    <div class="char-preview-box" id="p1Preview" style="background-color: #aa00ff;"></div>
                                 </div>
                                 <div class="char-stats">
                                     <div class="stat-row"><span>Dmg:</span><div class="stat-bar"><div class="stat-fill" id="p1StatDamage" style="width: 70%;"></div></div></div>
@@ -680,21 +680,21 @@ if (!$isMobile) {
 
                             <!-- Characters List -->
                             <div class="char-list-grid">
-                                <div class="char-card selected" data-char="nirnama" onclick="selectChar('nirnama')">
-                                    <div class="char-color-indicator" style="background-color: red;"></div>
-                                    <div class="char-info"><h4>Nirnama</h4></div>
-                                </div>
-                                <div class="char-card" data-char="cendana" onclick="selectChar('cendana')">
-                                    <div class="char-color-indicator" style="background-color: #00ff66;"></div>
-                                    <div class="char-info"><h4>Cendana</h4></div>
-                                </div>
-                                <div class="char-card" data-char="nadim" onclick="selectChar('nadim')">
-                                    <div class="char-color-indicator" style="background-color: yellow;"></div>
-                                    <div class="char-info"><h4>Nadim</h4></div>
-                                </div>
-                                <div class="char-card" data-char="syaitan" onclick="selectChar('syaitan')">
+                                <div class="char-card selected" data-char="awang" onclick="selectChar('awang')">
                                     <div class="char-color-indicator" style="background-color: #aa00ff;"></div>
-                                    <div class="char-info"><h4>Syaitan</h4></div>
+                                    <div class="char-info"><h4>Awang</h4></div>
+                                </div>
+                                <div class="char-card" data-char="seri" onclick="selectChar('seri')">
+                                    <div class="char-color-indicator" style="background-color: #00ff66;"></div>
+                                    <div class="char-info"><h4>Seri</h4></div>
+                                </div>
+                                <div class="char-card" data-char="bujang" onclick="selectChar('bujang')">
+                                    <div class="char-color-indicator" style="background-color: yellow;"></div>
+                                    <div class="char-info"><h4>Bujang</h4></div>
+                                </div>
+                                <div class="char-card" data-char="sangsaka" onclick="selectChar('sangsaka')">
+                                    <div class="char-color-indicator" style="background-color: #ff3333;"></div>
+                                    <div class="char-info"><h4>Sang Saka</h4></div>
                                 </div>
                             </div>
 
@@ -725,8 +725,8 @@ if (!$isMobile) {
                         <!-- P1 Info -->
                         <div class="hud-player p1-hud">
                             <div class="player-meta">
-                                <span class="hud-name" id="hudP1Name">Nirnama (P1)</span>
-                                <span class="hud-char" id="hudP1Char">Nirnama</span>
+                                <span class="hud-name" id="hudP1Name">Awang (P1)</span>
+                                <span class="hud-char" id="hudP1Char">Awang</span>
                             </div>
                             <div class="health-bar-container">
                                 <div class="health-bar-fill" id="p1HealthBar"></div>
@@ -748,7 +748,7 @@ if (!$isMobile) {
                         <div class="hud-player p2-hud">
                             <div class="player-meta text-right">
                                 <span class="hud-name" id="hudP2Name">CPU</span>
-                                <span class="hud-char" id="hudP2Char">Cendana</span>
+                                <span class="hud-char" id="hudP2Char">Bujang</span>
                             </div>
                             <div class="health-bar-container">
                                 <div class="health-bar-fill" id="p2HealthBar"></div>
@@ -789,20 +789,20 @@ if (!$isMobile) {
                 <!-- ================= GAME OVER SCREEN ================= -->
                 <div id="gameOverScreen" class="screen-overlay">
                     <div class="glass-card result-card">
-                        <h1 id="victoryTitle" class="victory-title">NIRNAMA MENANG!</h1>
+                        <h1 id="victoryTitle" class="victory-title">PENDEKAR MENANG!</h1>
                         <p id="victoryDetails">Pemain menewaskan CPU.</p>
 
                         <div class="result-stats">
                             <div class="result-stat-item">
                                 <span class="label">P1</span>
                                 <span class="val" id="resP1Name">Pahlawan</span>
-                                <span class="val text-small" id="resP1Char">Nirnama</span>
+                                <span class="val text-small" id="resP1Char">Awang</span>
                             </div>
                             <div class="vs-text">VS</div>
                             <div class="result-stat-item">
                                 <span class="label">CPU</span>
                                 <span class="val" id="resP2Name">CPU</span>
-                                <span class="val text-small" id="resP2Char">Cendana</span>
+                                <span class="val text-small" id="resP2Char">Bujang</span>
                             </div>
                         </div>
 

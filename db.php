@@ -1,7 +1,7 @@
 <?php
-// db.php - Database Configuration and Connection for Nirnama: Rentak Pendekar
+// db.php - Database Configuration and Connection for PENDEKAR
 
-$dbFile = __DIR__ . '/nirnama.db';
+$dbFile = __DIR__ . '/PENDEKAR.db';
 
 try {
     $pdo = new PDO("sqlite:" . $dbFile);

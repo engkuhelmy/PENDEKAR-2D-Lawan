@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nirnama: Rentak Pendekar (2D Fighter MVP)</title>
+    <title>PENDEKAR - Pertarungan 2D Keris Lightsaber</title>
     <!-- Google Fonts for premium appearance -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,8 +20,8 @@
         <!-- ================= LOGIN / REGISTRATION SCREEN ================= -->
         <div id="loginScreen" class="screen-overlay active">
             <div class="glass-card login-card">
-                <h1 class="game-logo">NIRNAMA</h1>
-                <h2 class="sub-logo">RENTAK PENDEKAR</h2>
+                <h1 class="game-logo">PENDEKAR</h1>
+                <h2 class="sub-logo">PERLAWANAN KERIS LIGHTSABER 1511</h2>
                 <p class="description">Sediakan diri anda untuk pertarungan pendekar teragung Tanah Melayu!</p>
                 
                 <form id="loginForm" class="login-form">
@@ -38,7 +38,7 @@
         <!-- ================= MAIN MENU SCREEN ================= -->
         <div id="mainMenuScreen" class="screen-overlay">
             <div class="glass-card menu-card">
-                <h1 class="logo-text-glow">NIRNAMA</h1>
+                <h1 class="logo-text-glow">PENDEKAR</h1>
                 <p class="welcome-text">Selamat datang, Pendekar <span id="displayPlayerName" class="highlight-text">Pahlawan</span></p>
                 
                 <div class="menu-buttons">
@@ -116,7 +116,7 @@
                 <div id="combosTab" class="tab-content">
                     <div class="combo-list">
                         <div class="combo-item">
-                            <span class="char-badge badge-nirnama">Awang</span>
+                            <span class="char-badge badge-awang">Awang</span>
                             <div class="combo-details">
                                 <h4>Tebasan Awang (Blade Wave)</h4>
                                 <p class="combo-keys">S ➔ S+D ➔ D + F (Bawah, Bawah-Kanan, Kanan + Punch) / R</p>
@@ -124,7 +124,7 @@
                             </div>
                         </div>
                         <div class="combo-item">
-                            <span class="char-badge badge-cendana">Seri</span>
+                            <span class="char-badge badge-seri">Seri</span>
                             <div class="combo-details">
                                 <h4>Sambar Seri (Scarf Sweep)</h4>
                                 <p class="combo-keys">S ➔ S+A ➔ A + F (Bawah, Bawah-Kiri, Kiri + Punch) / R</p>
@@ -132,7 +132,7 @@
                             </div>
                         </div>
                         <div class="combo-item">
-                            <span class="char-badge badge-nadim">Bujang</span>
+                            <span class="char-badge badge-bujang">Bujang</span>
                             <div class="combo-details">
                                 <h4>Larian Bujang (Dash Charge)</h4>
                                 <p class="combo-keys">D ➔ D + G (Kanan, Kanan + Kick) / R</p>
@@ -140,7 +140,7 @@
                             </div>
                         </div>
                         <div class="combo-item">
-                            <span class="char-badge badge-syaitan">Sang Saka</span>
+                            <span class="char-badge badge-sangsaka">Sang Saka</span>
                             <div class="combo-details">
                                 <h4>Sambar Saka (Command Grab)</h4>
                                 <p class="combo-keys">S ➔ S + G (Bawah, Bawah + Kick) / R</p>
@@ -158,12 +158,16 @@
         <div id="charSelectScreen" class="screen-overlay">
             <div class="glass-card select-card">
                 <h2>PILIH PENDEKAR</h2>
+                <div class="vs-player-toggle" id="vsPlayerToggle" style="display: none; margin-bottom: 15px; gap: 10px; justify-content: center;">
+                    <button class="btn btn-sm btn-primary active" id="btnSelectP1" onclick="setSelectingPlayer(1)" type="button">Pilih Karakter P1</button>
+                    <button class="btn btn-sm btn-secondary" id="btnSelectP2" onclick="setSelectingPlayer(2)" type="button">Pilih Karakter P2</button>
+                </div>
                 <div class="select-panels">
                     <!-- Player 1 Selection -->
                     <div class="player-select-panel" id="p1SelectPanel">
                         <h3>Player 1: <span id="p1SelectedName">Awang</span></h3>
                         <div class="char-avatar-container">
-                            <div class="char-preview-box" id="p1Preview" style="background-color: red;">
+                            <div class="char-preview-box" id="p1Preview" style="background-color: #aa00ff;">
                                 <!-- Will draw skeleton dynamically -->
                             </div>
                         </div>
@@ -176,32 +180,32 @@
 
                     <!-- Characters List -->
                     <div class="char-list-grid">
-                        <div class="char-card selected" data-char="nirnama" onclick="selectChar('nirnama')">
+                        <div class="char-card selected" data-char="awang" onclick="selectChar('awang')">
                             <div class="char-color-indicator" style="background-color: #aa00ff;"></div>
                             <div class="char-info">
                                 <h4>Awang</h4>
-                                <p>Balanced / Shoto</p>
+                                <p>Keris Ungu • Balanced</p>
                             </div>
                         </div>
-                        <div class="char-card" data-char="cendana" onclick="selectChar('cendana')">
+                        <div class="char-card" data-char="seri" onclick="selectChar('seri')">
                             <div class="char-color-indicator" style="background-color: #00ff66;"></div>
                             <div class="char-info">
                                 <h4>Seri</h4>
-                                <p>Zoner / Mid-Range</p>
+                                <p>Keris Hijau • Zoner</p>
                             </div>
                         </div>
-                        <div class="char-card" data-char="nadim" onclick="selectChar('nadim')">
+                        <div class="char-card" data-char="bujang" onclick="selectChar('bujang')">
                             <div class="char-color-indicator" style="background-color: yellow;"></div>
                             <div class="char-info">
                                 <h4>Bujang</h4>
-                                <p>Rushdown / Agile</p>
+                                <p>Keris Kuning • Rushdown</p>
                             </div>
                         </div>
-                        <div class="char-card" data-char="syaitan" onclick="selectChar('syaitan')">
+                        <div class="char-card" data-char="sangsaka" onclick="selectChar('sangsaka')">
                             <div class="char-color-indicator" style="background-color: #ff3333;"></div>
                             <div class="char-info">
                                 <h4>Sang Saka</h4>
-                                <p>Heavy Grappler (Boss)</p>
+                                <p>Keris Merah • Grappler Boss</p>
                             </div>
                         </div>
                     </div>
@@ -316,7 +320,7 @@
         <!-- ================= GAME OVER SCREEN ================= -->
         <div id="gameOverScreen" class="screen-overlay">
             <div class="glass-card result-card">
-                <h1 id="victoryTitle" class="victory-title">NIRNAMA MENANG!</h1>
+                <h1 id="victoryTitle" class="victory-title">PENDEKAR MENANG!</h1>
                 <p id="victoryDetails">Pemain menewaskan CPU dalam 2 pusingan.</p>
 
                 <div class="result-stats">

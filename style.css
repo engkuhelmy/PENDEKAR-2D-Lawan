@@ -1,4 +1,4 @@
-/* style.css - Premium Aesthetics for Nirnama: Rentak Pendekar */
+/* style.css - Premium Aesthetics for PENDEKAR: Perlawanan Keris Lightsaber */
 
 :root {
     --bg-dark: #0a0d14;
@@ -466,10 +466,10 @@ body {
     text-align: center;
 }
 
-.badge-nirnama { background-color: rgba(255, 0, 0, 0.2); color: var(--neon-red); border: 1px solid var(--neon-red); }
-.badge-cendana { background-color: rgba(0, 255, 100, 0.2); color: var(--neon-green); border: 1px solid var(--neon-green); }
-.badge-nadim { background-color: rgba(255, 255, 0, 0.2); color: var(--neon-yellow); border: 1px solid var(--neon-yellow); }
-.badge-syaitan { background-color: rgba(170, 0, 255, 0.2); color: var(--neon-purple); border: 1px solid var(--neon-purple); }
+.badge-awang, .badge-nirnama { background-color: rgba(170, 0, 255, 0.2); color: var(--neon-purple); border: 1px solid var(--neon-purple); }
+.badge-seri, .badge-cendana { background-color: rgba(0, 255, 100, 0.2); color: var(--neon-green); border: 1px solid var(--neon-green); }
+.badge-bujang, .badge-nadim { background-color: rgba(255, 255, 0, 0.2); color: var(--neon-yellow); border: 1px solid var(--neon-yellow); }
+.badge-sangsaka, .badge-syaitan { background-color: rgba(255, 0, 0, 0.2); color: var(--neon-red); border: 1px solid var(--neon-red); }
 
 .combo-details h4 {
     font-size: 1.05rem;

@@ -11,7 +11,8 @@ const gravityBase = 0.8;
 
 // Character Statistics Configuration
 const CHARACTER_PRESETS = {
-    nirnama: {
+    awang: {
+        id: 'awang',
         name: 'Awang',
         color: '#aa00ff', // Glowing Purple
         maxHealth: 100,
@@ -23,7 +24,8 @@ const CHARACTER_PRESETS = {
         height: 232,
         description: 'Balanced Shoto. Good reach and fireballs.'
     },
-    cendana: {
+    seri: {
+        id: 'seri',
         name: 'Seri',
         color: '#00ff66', // Glowing Green
         maxHealth: 100,
@@ -35,7 +37,8 @@ const CHARACTER_PRESETS = {
         height: 246,
         description: 'Zoner. High range attacks using scarf/spear.'
     },
-    nadim: {
+    bujang: {
+        id: 'bujang',
         name: 'Bujang',
         color: '#ffea00', // Glowing Yellow
         maxHealth: 90, // Lower health
@@ -47,7 +50,8 @@ const CHARACTER_PRESETS = {
         height: 195,
         description: 'Rushdown. Rapid movement and charge lunge.'
     },
-    syaitan: {
+    sangsaka: {
+        id: 'sangsaka',
         name: 'Sang Saka',
         color: '#ff3333', // Glowing Red
         maxHealth: 130, // High health
@@ -61,12 +65,32 @@ const CHARACTER_PRESETS = {
     }
 };
 
+// Aliases for compatibility
+CHARACTER_PRESETS.nirnama = CHARACTER_PRESETS.awang;
+CHARACTER_PRESETS.Awang = CHARACTER_PRESETS.awang;
+CHARACTER_PRESETS.cendana = CHARACTER_PRESETS.seri;
+CHARACTER_PRESETS.Seri = CHARACTER_PRESETS.seri;
+CHARACTER_PRESETS.nadim = CHARACTER_PRESETS.bujang;
+CHARACTER_PRESETS.Bujang = CHARACTER_PRESETS.bujang;
+CHARACTER_PRESETS.syaitan = CHARACTER_PRESETS.sangsaka;
+CHARACTER_PRESETS.saka = CHARACTER_PRESETS.sangsaka;
+CHARACTER_PRESETS['Sang Saka'] = CHARACTER_PRESETS.sangsaka;
+
+// Helper to normalize character key
+function normalizeCharKey(k) {
+    if (!k) return 'awang';
+    const s = String(k).toLowerCase();
+    if (s.includes('awang') || s.includes('nirnama')) return 'awang';
+    if (s.includes('seri') || s.includes('cendana')) return 'seri';
+    if (s.includes('bujang') || s.includes('nadim')) return 'bujang';
+    return 'sangsaka';
+}
 
 // State Variables
 let currentPlayerName = '';
 let gameMode = 'sp'; // 'sp' = Solo vs CPU, 'vs' = Local Multiplayer
-let p1Char = 'Awang';
-let p2Char = 'Bujang';
+let p1Char = 'awang';
+let p2Char = 'bujang';
 let p1Wins = 0;
 let p2Wins = 0;
 let roundNumber = 1;
@@ -364,16 +388,20 @@ let currentStageId = 'pelabuhan'; // default
 
 // Maps character key to a Malacca stage
 const CHAR_TO_STAGE = {
-    nirnama: 'pelabuhan', // Awang → Pelabuhan Melaka 1511
-    cendana: 'hutan',     // Seri  → Hutan Nusantara
-    nadim:   'istana',    // Bujang → Istana Sultan
-    syaitan: 'masjid'     // Sang Saka → Masjid Agung
+    awang: 'pelabuhan',    // Awang → Pelabuhan Melaka 1511
+    seri: 'hutan',        // Seri  → Hutan Nusantara
+    bujang: 'istana',     // Bujang → Istana Sultan
+    sangsaka: 'masjid',   // Sang Saka → Masjid Agung
+    nirnama: 'pelabuhan',
+    cendana: 'hutan',
+    nadim: 'istana',
+    syaitan: 'masjid'
 };
 
 function loadStageBackground(charKey) {
-    // Set the procedural stage based on character
-    currentStageId = CHAR_TO_STAGE[charKey] || 'pelabuhan';
-    // Also try loading an image background as a bonus overlay (optional)
+    const norm = normalizeCharKey(charKey);
+    currentStageId = CHAR_TO_STAGE[norm] || 'pelabuhan';
+    
     stageBgLoaded = false;
     stageBgImg.onload = () => {
         stageBgLoaded = true;
@@ -381,7 +409,13 @@ function loadStageBackground(charKey) {
     stageBgImg.onerror = () => {
         stageBgLoaded = false;
     };
-    stageBgImg.src = `background/${charKey.toLowerCase()}.png`;
+    
+    // Choose actual filename on disk
+    let bgFile = 'AWANG.png';
+    if (norm === 'seri') bgFile = 'seri.png';
+    else if (norm === 'bujang') bgFile = 'BUJANG.png';
+    else if (norm === 'sangsaka') bgFile = 'SANG SAKA.png';
+    stageBgImg.src = `background/${bgFile}`;
 }
 
 // ================= MALACCA 1511 PROCEDURAL BACKGROUNDS =================
@@ -1172,187 +1206,154 @@ function switchTab(tabId) {
 }
 
 // Character Selection Logic
+let activeSelectingPlayer = 1;
+
+function setSelectingPlayer(playerNum) {
+    activeSelectingPlayer = playerNum;
+    const btnP1 = document.getElementById('btnSelectP1');
+    const btnP2 = document.getElementById('btnSelectP2');
+    if (btnP1 && btnP2) {
+        if (playerNum === 1) {
+            btnP1.classList.add('btn-primary', 'active');
+            btnP1.classList.remove('btn-secondary');
+            btnP2.classList.add('btn-secondary');
+            btnP2.classList.remove('btn-primary', 'active');
+        } else {
+            btnP2.classList.add('btn-primary', 'active');
+            btnP2.classList.remove('btn-secondary');
+            btnP1.classList.add('btn-secondary');
+            btnP1.classList.remove('btn-primary', 'active');
+        }
+    }
+}
+
 function showCharacterSelect(mode) {
     gameMode = mode;
-    p1Char = 'Awang';
-    p2Char = gameMode === 'sp' ? 'Seri' : 'Bujang';
+    p1Char = 'awang';
+    p2Char = gameMode === 'sp' ? 'seri' : 'bujang';
+    activeSelectingPlayer = 1;
     
-    document.getElementById('p2PanelTitle').innerText = gameMode === 'sp' ? 'CPU' : 'Player 2';
+    const p2TitleEl = document.getElementById('p2PanelTitle');
+    if (p2TitleEl) {
+        p2TitleEl.innerText = gameMode === 'sp' ? 'CPU' : 'Player 2';
+    }
+
+    const vsToggle = document.getElementById('vsPlayerToggle');
+    if (vsToggle) {
+        vsToggle.style.display = gameMode === 'vs' ? 'flex' : 'none';
+    }
+    setSelectingPlayer(1);
     
     updateCharacterSelectUI();
     showScreen('charSelectScreen');
 }
 
 function selectChar(charKey) {
+    const key = normalizeCharKey(charKey);
+
     if (gameMode === 'sp') {
-        // Player 1 select
-        p1Char = charKey;
+        // Solo Player vs CPU
+        p1Char = key;
         // Auto pick a different character for CPU if same
         if (p1Char === p2Char) {
-            const keys = Object.keys(CHARACTER_PRESETS);
-            p2Char = keys.find(k => k !== p1Char);
+            const keys = ['awang', 'seri', 'bujang', 'sangsaka'];
+            p2Char = keys.find(k => k !== p1Char) || 'seri';
         }
     } else {
-        // Local multiplayer alternate clicks or dual selector
-        // For simplicity: click sets P1, double click or toggle mode sets P2.
-        // Let's implement cycling selector: click cycles P1, if P1 is same, move P2
-        if (p1Char !== charKey) {
-            p1Char = charKey;
+        // Local multiplayer
+        if (activeSelectingPlayer === 1) {
+            p1Char = key;
+            setSelectingPlayer(2); // Auto advance to player 2
         } else {
-            // If clicking the already selected P1, change P2 instead
-            const presets = Object.keys(CHARACTER_PRESETS);
-            let index = presets.indexOf(p2Char);
-            let nextIndex = (index + 1) % presets.length;
-            if (presets[nextIndex] === p1Char) {
-                nextIndex = (nextIndex + 1) % presets.length;
-            }
-            p2Char = presets[nextIndex];
+            p2Char = key;
+            setSelectingPlayer(1);
         }
     }
     updateCharacterSelectUI();
 }
 
 function updateCharacterSelectUI() {
-    // Reset selections classes
+    const p1Norm = normalizeCharKey(p1Char);
+    const p2Norm = normalizeCharKey(p2Char);
+
+    // Reset and apply selection highlight classes
     document.querySelectorAll('.char-card').forEach(card => {
         card.classList.remove('selected', 'selected-p2', 'selected-p1p2');
-        const char = card.getAttribute('data-char');
-        if (char === p1Char && char === p2Char) {
+        const char = normalizeCharKey(card.getAttribute('data-char'));
+        if (char === p1Norm && char === p2Norm) {
             card.classList.add('selected-p1p2');
-        } else if (char === p1Char) {
+        } else if (char === p1Norm) {
             card.classList.add('selected');
-        } else if (char === p2Char) {
+        } else if (char === p2Norm) {
             card.classList.add('selected-p2');
         }
     });
 
     // Update P1 Details Panel
-    const p1Data = CHARACTER_PRESETS[p1Char];
-    document.getElementById('p1SelectedName').innerText = p1Data.name;
-    document.getElementById('p1Preview').style.color = p1Data.color;
-    document.getElementById('p1Preview').style.backgroundColor = p1Data.color + '1a';
-    document.getElementById('p1Preview').style.borderColor = p1Data.color;
+    const p1Data = CHARACTER_PRESETS[p1Norm] || CHARACTER_PRESETS.awang;
+    const p1NameEl = document.getElementById('p1SelectedName');
+    if (p1NameEl) p1NameEl.innerText = p1Data.name;
     
-    if (p1Char === 'Awang') {
-        if (AwangPreviewDataUrl) {
-            document.getElementById('p1Preview').style.backgroundImage = `url('${AwangPreviewDataUrl}')`;
-            document.getElementById('p1Preview').style.backgroundSize = 'contain';
-            document.getElementById('p1Preview').style.backgroundPosition = 'center';
-            document.getElementById('p1Preview').style.backgroundRepeat = 'no-repeat';
+    const p1PrevEl = document.getElementById('p1Preview');
+    if (p1PrevEl) {
+        p1PrevEl.style.color = p1Data.color;
+        p1PrevEl.style.backgroundColor = p1Data.color + '1a';
+        p1PrevEl.style.borderColor = p1Data.color;
+        
+        if (p1Norm === 'awang') {
+            p1PrevEl.style.backgroundImage = AwangPreviewDataUrl ? `url('${AwangPreviewDataUrl}')` : "url('AWANG_sprites.jpg')";
+        } else if (p1Norm === 'seri') {
+            p1PrevEl.style.backgroundImage = SeriPreviewDataUrl ? `url('${SeriPreviewDataUrl}')` : "url('seri_sprites.jpg')";
+        } else if (p1Norm === 'bujang') {
+            p1PrevEl.style.backgroundImage = BujangPreviewDataUrl ? `url('${BujangPreviewDataUrl}')` : "url('BUJANG_sprites.jpg')";
         } else {
-            document.getElementById('p1Preview').style.backgroundImage = "url('Awang_sprites.jpg')";
-            document.getElementById('p1Preview').style.backgroundSize = '320px 320px';
-            document.getElementById('p1Preview').style.backgroundPosition = '-8px -8px';
-            document.getElementById('p1Preview').style.backgroundRepeat = 'no-repeat';
+            p1PrevEl.style.backgroundImage = syaitanPreviewDataUrl ? `url('${syaitanPreviewDataUrl}')` : "url('SANG SAKA_sprites.jpg')";
         }
-    } else if (p1Char === 'Seri') {
-        if (SeriPreviewDataUrl) {
-            document.getElementById('p1Preview').style.backgroundImage = `url('${SeriPreviewDataUrl}')`;
-            document.getElementById('p1Preview').style.backgroundSize = 'contain';
-            document.getElementById('p1Preview').style.backgroundPosition = 'center';
-            document.getElementById('p1Preview').style.backgroundRepeat = 'no-repeat';
-        } else {
-            document.getElementById('p1Preview').style.backgroundImage = "url('Seri_sprites.jpg')";
-            document.getElementById('p1Preview').style.backgroundSize = '320px 320px';
-            document.getElementById('p1Preview').style.backgroundPosition = '-8px -8px';
-            document.getElementById('p1Preview').style.backgroundRepeat = 'no-repeat';
-        }
-    } else if (p1Char === 'Bujang') {
-        if (BujangPreviewDataUrl) {
-            document.getElementById('p1Preview').style.backgroundImage = `url('${BujangPreviewDataUrl}')`;
-            document.getElementById('p1Preview').style.backgroundSize = 'contain';
-            document.getElementById('p1Preview').style.backgroundPosition = 'center';
-            document.getElementById('p1Preview').style.backgroundRepeat = 'no-repeat';
-        } else {
-            document.getElementById('p1Preview').style.backgroundImage = "url('Bujang_sprites.jpg')";
-            document.getElementById('p1Preview').style.backgroundSize = '320px 320px';
-            document.getElementById('p1Preview').style.backgroundPosition = '-8px -8px';
-            document.getElementById('p1Preview').style.backgroundRepeat = 'no-repeat';
-        }
-    } else if (p1Char === 'syaitan') {
-        if (syaitanPreviewDataUrl) {
-            document.getElementById('p1Preview').style.backgroundImage = `url('${syaitanPreviewDataUrl}')`;
-            document.getElementById('p1Preview').style.backgroundSize = 'contain';
-            document.getElementById('p1Preview').style.backgroundPosition = 'center';
-            document.getElementById('p1Preview').style.backgroundRepeat = 'no-repeat';
-        } else {
-            document.getElementById('p1Preview').style.backgroundImage = "url('syaitan_sprites.jpg')";
-            document.getElementById('p1Preview').style.backgroundSize = '320px 320px';
-            document.getElementById('p1Preview').style.backgroundPosition = '-8px -8px';
-            document.getElementById('p1Preview').style.backgroundRepeat = 'no-repeat';
-        }
-    } else {
-        document.getElementById('p1Preview').style.backgroundImage = 'none';
+        p1PrevEl.style.backgroundSize = 'contain';
+        p1PrevEl.style.backgroundPosition = 'center';
+        p1PrevEl.style.backgroundRepeat = 'no-repeat';
     }
-    
-    // Fill stat bars
-    document.getElementById('p1StatDamage').style.width = (p1Data.damage * 7) + '%';
-    document.getElementById('p1StatSpeed').style.width = (p1Data.speed * 12) + '%';
-    document.getElementById('p1StatRange').style.width = (p1Data.range / 1.5) + '%';
+
+    // Fill stat bars for P1
+    const p1StatDmg = document.getElementById('p1StatDamage');
+    if (p1StatDmg) p1StatDmg.style.width = (p1Data.damage * 6) + '%';
+    const p1StatSpd = document.getElementById('p1StatSpeed');
+    if (p1StatSpd) p1StatSpd.style.width = (p1Data.speed * 12) + '%';
+    const p1StatRng = document.getElementById('p1StatRange');
+    if (p1StatRng) p1StatRng.style.width = (p1Data.range / 1.5) + '%';
 
     // Update P2 Details Panel
-    const p2Data = CHARACTER_PRESETS[p2Char];
-    document.getElementById('p2SelectedName').innerText = p2Data.name;
-    document.getElementById('p2Preview').style.color = p2Data.color;
-    document.getElementById('p2Preview').style.backgroundColor = p2Data.color + '1a';
-    document.getElementById('p2Preview').style.borderColor = p2Data.color;
+    const p2Data = CHARACTER_PRESETS[p2Norm] || CHARACTER_PRESETS.bujang;
+    const p2NameEl = document.getElementById('p2SelectedName');
+    if (p2NameEl) p2NameEl.innerText = p2Data.name;
     
-    if (p2Char === 'Awang') {
-        if (AwangPreviewDataUrl) {
-            document.getElementById('p2Preview').style.backgroundImage = `url('${AwangPreviewDataUrl}')`;
-            document.getElementById('p2Preview').style.backgroundSize = 'contain';
-            document.getElementById('p2Preview').style.backgroundPosition = 'center';
-            document.getElementById('p2Preview').style.backgroundRepeat = 'no-repeat';
+    const p2PrevEl = document.getElementById('p2Preview');
+    if (p2PrevEl) {
+        p2PrevEl.style.color = p2Data.color;
+        p2PrevEl.style.backgroundColor = p2Data.color + '1a';
+        p2PrevEl.style.borderColor = p2Data.color;
+        
+        if (p2Norm === 'awang') {
+            p2PrevEl.style.backgroundImage = AwangPreviewDataUrl ? `url('${AwangPreviewDataUrl}')` : "url('AWANG_sprites.jpg')";
+        } else if (p2Norm === 'seri') {
+            p2PrevEl.style.backgroundImage = SeriPreviewDataUrl ? `url('${SeriPreviewDataUrl}')` : "url('seri_sprites.jpg')";
+        } else if (p2Norm === 'bujang') {
+            p2PrevEl.style.backgroundImage = BujangPreviewDataUrl ? `url('${BujangPreviewDataUrl}')` : "url('BUJANG_sprites.jpg')";
         } else {
-            document.getElementById('p2Preview').style.backgroundImage = "url('Awang_sprites.jpg')";
-            document.getElementById('p2Preview').style.backgroundSize = '320px 320px';
-            document.getElementById('p2Preview').style.backgroundPosition = '-8px -8px';
-            document.getElementById('p2Preview').style.backgroundRepeat = 'no-repeat';
+            p2PrevEl.style.backgroundImage = syaitanPreviewDataUrl ? `url('${syaitanPreviewDataUrl}')` : "url('SANG SAKA_sprites.jpg')";
         }
-    } else if (p2Char === 'Seri') {
-        if (SeriPreviewDataUrl) {
-            document.getElementById('p2Preview').style.backgroundImage = `url('${SeriPreviewDataUrl}')`;
-            document.getElementById('p2Preview').style.backgroundSize = 'contain';
-            document.getElementById('p2Preview').style.backgroundPosition = 'center';
-            document.getElementById('p2Preview').style.backgroundRepeat = 'no-repeat';
-        } else {
-            document.getElementById('p2Preview').style.backgroundImage = "url('Seri_sprites.jpg')";
-            document.getElementById('p2Preview').style.backgroundSize = '320px 320px';
-            document.getElementById('p2Preview').style.backgroundPosition = '-8px -8px';
-            document.getElementById('p2Preview').style.backgroundRepeat = 'no-repeat';
-        }
-    } else if (p2Char === 'Bujang') {
-        if (BujangPreviewDataUrl) {
-            document.getElementById('p2Preview').style.backgroundImage = `url('${BujangPreviewDataUrl}')`;
-            document.getElementById('p2Preview').style.backgroundSize = 'contain';
-            document.getElementById('p2Preview').style.backgroundPosition = 'center';
-            document.getElementById('p2Preview').style.backgroundRepeat = 'no-repeat';
-        } else {
-            document.getElementById('p2Preview').style.backgroundImage = "url('Bujang_sprites.jpg')";
-            document.getElementById('p2Preview').style.backgroundSize = '320px 320px';
-            document.getElementById('p2Preview').style.backgroundPosition = '-8px -8px';
-            document.getElementById('p2Preview').style.backgroundRepeat = 'no-repeat';
-        }
-    } else if (p2Char === 'syaitan') {
-        if (syaitanPreviewDataUrl) {
-            document.getElementById('p2Preview').style.backgroundImage = `url('${syaitanPreviewDataUrl}')`;
-            document.getElementById('p2Preview').style.backgroundSize = 'contain';
-            document.getElementById('p2Preview').style.backgroundPosition = 'center';
-            document.getElementById('p2Preview').style.backgroundRepeat = 'no-repeat';
-        } else {
-            document.getElementById('p2Preview').style.backgroundImage = "url('syaitan_sprites.jpg')";
-            document.getElementById('p2Preview').style.backgroundSize = '320px 320px';
-            document.getElementById('p2Preview').style.backgroundPosition = '-8px -8px';
-            document.getElementById('p2Preview').style.backgroundRepeat = 'no-repeat';
-        }
-    } else {
-        document.getElementById('p2Preview').style.backgroundImage = 'none';
+        p2PrevEl.style.backgroundSize = 'contain';
+        p2PrevEl.style.backgroundPosition = 'center';
+        p2PrevEl.style.backgroundRepeat = 'no-repeat';
     }
-    
-    // Fill stat bars
-    document.getElementById('p2StatDamage').style.width = (p2Data.damage * 7) + '%';
-    document.getElementById('p2StatSpeed').style.width = (p2Data.speed * 12) + '%';
-    document.getElementById('p2StatRange').style.width = (p2Data.range / 1.5) + '%';
+
+    // Fill stat bars for P2
+    const p2StatDmg = document.getElementById('p2StatDamage');
+    if (p2StatDmg) p2StatDmg.style.width = (p2Data.damage * 6) + '%';
+    const p2StatSpd = document.getElementById('p2StatSpeed');
+    if (p2StatSpd) p2StatSpd.style.width = (p2Data.speed * 12) + '%';
+    const p2StatRng = document.getElementById('p2StatRange');
+    if (p2StatRng) p2StatRng.style.width = (p2Data.range / 1.5) + '%';
 }
 
 function backToMenu() {
@@ -3273,8 +3274,10 @@ function updateHUDHealth() {
 // ================= GAME ENGINE INITIALIZER & LOOP =================
 
 function initGame() {
-    const p1Data = CHARACTER_PRESETS[p1Char];
-    const p2Data = CHARACTER_PRESETS[p2Char];
+    const p1Norm = normalizeCharKey(p1Char);
+    const p2Norm = normalizeCharKey(p2Char);
+    const p1Data = CHARACTER_PRESETS[p1Norm] || CHARACTER_PRESETS.awang;
+    const p2Data = CHARACTER_PRESETS[p2Norm] || CHARACTER_PRESETS.bujang;
 
     player1 = new Sprite({
         position: { x: 180, y: 100 },
@@ -3447,9 +3450,9 @@ async function endMatch(winnerNum) {
     document.getElementById('victoryTitle').innerText = `${winnerName.toUpperCase()} MENANG!`;
     document.getElementById('victoryDetails').innerText = `Menang dalam ${roundNumber} pusingan!`;
     document.getElementById('resP1Name').innerText = currentPlayerName;
-    document.getElementById('resP1Char').innerText = CHARACTER_PRESETS[p1Char].name;
+    document.getElementById('resP1Char').innerText = (CHARACTER_PRESETS[p1Char] || CHARACTER_PRESETS.awang).name;
     document.getElementById('resP2Name').innerText = p2Label;
-    document.getElementById('resP2Char').innerText = CHARACTER_PRESETS[p2Char].name;
+    document.getElementById('resP2Char').innerText = (CHARACTER_PRESETS[p2Char] || CHARACTER_PRESETS.bujang).name;
 
     showScreen('gameOverScreen');
 
@@ -3458,8 +3461,8 @@ async function endMatch(winnerNum) {
         const matchData = {
             player1: currentPlayerName,
             player2: p2Label,
-            char1: CHARACTER_PRESETS[p1Char].name,
-            char2: CHARACTER_PRESETS[p2Char].name,
+            char1: (CHARACTER_PRESETS[p1Char] || CHARACTER_PRESETS.awang).name,
+            char2: (CHARACTER_PRESETS[p2Char] || CHARACTER_PRESETS.bujang).name,
             winner: winnerName,
             score1: p1Wins,
             score2: p2Wins

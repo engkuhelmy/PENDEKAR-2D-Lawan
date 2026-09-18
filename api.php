@@ -1,5 +1,5 @@
 <?php
-// api.php - Backend API for Nirnama: Rentak Pendekar
+// api.php - Backend API for PENDEKAR
 header('Content-Type: application/json');
 require_once __DIR__ . '/db.php';
 
