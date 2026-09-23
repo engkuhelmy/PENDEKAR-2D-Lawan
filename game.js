@@ -1063,30 +1063,18 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 // Background Switcher Logic
-let currentMalaccaBgMode = 'epic'; // 'epic' (generated cinematic) or 'citadel' (3D model reference)
+let currentMalaccaBgMode = 'citadel'; // 'citadel' (Bandar Melaka 3D) or 'epic' (Lukisan Epik)
 
 function toggleMalaccaBg() {
     const btnText = document.getElementById('bgToggleText');
-    if (currentMalaccaBgMode === 'epic') {
-        currentMalaccaBgMode = 'citadel';
-        document.body.style.backgroundImage = `
-            radial-gradient(ellipse at 50% 15%, rgba(212, 175, 55, 0.12) 0%, transparent 60%),
-            radial-gradient(circle at 10% 85%, rgba(255, 69, 0, 0.15) 0%, transparent 45%),
-            radial-gradient(circle at 90% 85%, rgba(255, 140, 0, 0.15) 0%, transparent 45%),
-            linear-gradient(to bottom, rgba(6, 8, 14, 0.45) 0%, rgba(6, 8, 14, 0.78) 100%),
-            url('background/malacca_citadel.jpg')
-        `;
-        if (btnText) btnText.innerText = 'Latar: Model 3D';
-    } else {
+    if (currentMalaccaBgMode === 'citadel') {
         currentMalaccaBgMode = 'epic';
-        document.body.style.backgroundImage = `
-            radial-gradient(ellipse at 50% 15%, rgba(212, 175, 55, 0.12) 0%, transparent 60%),
-            radial-gradient(circle at 10% 85%, rgba(255, 69, 0, 0.15) 0%, transparent 45%),
-            radial-gradient(circle at 90% 85%, rgba(255, 140, 0, 0.15) 0%, transparent 45%),
-            linear-gradient(to bottom, rgba(6, 8, 14, 0.45) 0%, rgba(6, 8, 14, 0.78) 100%),
-            url('background/malacca_pahlawan.jpg')
-        `;
+        document.body.style.setProperty('background-image', "linear-gradient(to bottom, rgba(5, 7, 12, 0.25) 0%, rgba(5, 7, 12, 0.55) 100%), url('background/malacca_pahlawan.jpg')", 'important');
         if (btnText) btnText.innerText = 'Latar: Lukisan Epik';
+    } else {
+        currentMalaccaBgMode = 'citadel';
+        document.body.style.setProperty('background-image', "linear-gradient(to bottom, rgba(5, 7, 12, 0.25) 0%, rgba(5, 7, 12, 0.55) 100%), url('background/malacca_citadel.jpg')", 'important');
+        if (btnText) btnText.innerText = 'Latar: Bandar Melaka 3D';
     }
 }
 

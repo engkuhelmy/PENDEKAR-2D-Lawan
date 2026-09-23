@@ -60,6 +60,9 @@ class PendekarHandler(http.server.BaseHTTPRequestHandler):
         self.send_header('Access-Control-Allow-Origin', '*')
         self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
         self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+        self.send_header('Cache-Control', 'no-cache, no-store, must-revalidate')
+        self.send_header('Pragma', 'no-cache')
+        self.send_header('Expires', '0')
         super().end_headers()
 
     def do_OPTIONS(self):
@@ -93,7 +96,7 @@ class PendekarHandler(http.server.BaseHTTPRequestHandler):
             return
 
         # Serve static file
-        rel_path = path.lstrip('/')
+        rel_path = urllib.parse.unquote(path.lstrip('/'))
         file_path = os.path.join(BASE_DIR, rel_path)
         if os.path.isfile(file_path):
             self.serve_file(file_path, head_only)

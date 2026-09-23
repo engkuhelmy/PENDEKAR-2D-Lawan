@@ -24,7 +24,25 @@ if ($isMobile) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Outfit:wght@300;500;700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=bandar_melaka_1511">
+    <style>
+        /* Bandar Melaka Background Priority Enforcement */
+        body {
+            background-color: #07090e !important;
+            background-image: 
+                linear-gradient(to bottom, rgba(5, 7, 12, 0.25) 0%, rgba(5, 7, 12, 0.55) 100%),
+                url('background/malacca_citadel.jpg') !important;
+            background-repeat: no-repeat !important;
+            background-position: center center !important;
+            background-size: cover !important;
+            background-attachment: fixed !important;
+        }
+        .screen-overlay {
+            background: rgba(6, 8, 14, 0.40) !important;
+            backdrop-filter: blur(2px) !important;
+            -webkit-backdrop-filter: blur(2px) !important;
+        }
+    </style>
 </head>
 <body>
     <!-- CRT Scanline Effect Overlay -->
@@ -367,11 +385,11 @@ if ($isMobile) {
     <!-- Malacca Background Switcher Control -->
     <div class="bg-switcher-container">
         <button class="bg-switcher-btn" id="btnToggleBg" onclick="toggleMalaccaBg()" title="Tukar gaya latar belakang Kota Melaka">
-            <span>🏰</span> <span id="bgToggleText">Latar: Lukisan Epik</span>
+            <span>🏰</span> <span id="bgToggleText">Latar: Bandar Melaka 3D</span>
         </button>
     </div>
 
     <!-- Core Logic JS -->
-    <script src="game.js"></script>
+    <script src="game.js?v=bandar_melaka_1511"></script>
 </body>
 </html>
