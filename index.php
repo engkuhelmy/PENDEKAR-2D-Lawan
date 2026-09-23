@@ -36,9 +36,10 @@ if ($isMobile) {
         <!-- ================= LOGIN / REGISTRATION SCREEN ================= -->
         <div id="loginScreen" class="screen-overlay active">
             <div class="glass-card login-card">
+                <div class="pahlawan-badge">⚔️ KOTA MELAKA 1511 ⚔️</div>
                 <h1 class="game-logo">PENDEKAR</h1>
-                <h2 class="sub-logo">PERLAWANAN KERIS LIGHTSABER 1511</h2>
-                <p class="description">Sediakan diri anda untuk pertarungan pendekar teragung Tanah Melayu!</p>
+                <h2 class="sub-logo">PERLAWANAN KERIS LIGHTSABER</h2>
+                <p class="description">Sediakan diri anda untuk pertarungan pendekar teragung di Pintu Gerbang Kota Melaka!</p>
                 
                 <form id="loginForm" class="login-form">
                     <div class="input-group">
@@ -54,6 +55,7 @@ if ($isMobile) {
         <!-- ================= MAIN MENU SCREEN ================= -->
         <div id="mainMenuScreen" class="screen-overlay">
             <div class="glass-card menu-card">
+                <div class="pahlawan-badge">👑 WARISAN PENDEKAR TANAH MELAYU 👑</div>
                 <h1 class="logo-text-glow">PENDEKAR</h1>
                 <p class="welcome-text">Selamat datang, Pendekar <span id="displayPlayerName" class="highlight-text">Pahlawan</span></p>
                 
@@ -200,28 +202,28 @@ if ($isMobile) {
                             <div class="char-color-indicator" style="background-color: #aa00ff;"></div>
                             <div class="char-info">
                                 <h4>Awang</h4>
-                                <p>Keris Ungu • Balanced</p>
+                                <p>Keris Ungu • Pendekar Harimau Melaka</p>
                             </div>
                         </div>
                         <div class="char-card" data-char="seri" onclick="selectChar('seri')">
                             <div class="char-color-indicator" style="background-color: #00ff66;"></div>
                             <div class="char-info">
                                 <h4>Seri</h4>
-                                <p>Keris Hijau • Zoner</p>
+                                <p>Keris Hijau • Srikandi Helang Laut</p>
                             </div>
                         </div>
                         <div class="char-card" data-char="bujang" onclick="selectChar('bujang')">
                             <div class="char-color-indicator" style="background-color: yellow;"></div>
                             <div class="char-info">
                                 <h4>Bujang</h4>
-                                <p>Keris Kuning • Rushdown</p>
+                                <p>Keris Kuning • Pahlawan Kilat Selat</p>
                             </div>
                         </div>
                         <div class="char-card" data-char="sangsaka" onclick="selectChar('sangsaka')">
                             <div class="char-color-indicator" style="background-color: #ff3333;"></div>
                             <div class="char-info">
                                 <h4>Sang Saka</h4>
-                                <p>Keris Merah • Grappler Boss</p>
+                                <p>Keris Merah • Panglima Gergasi Kota</p>
                             </div>
                         </div>
                     </div>
@@ -360,6 +362,13 @@ if ($isMobile) {
             </div>
         </div>
 
+    </div>
+
+    <!-- Malacca Background Switcher Control -->
+    <div class="bg-switcher-container">
+        <button class="bg-switcher-btn" id="btnToggleBg" onclick="toggleMalaccaBg()" title="Tukar gaya latar belakang Kota Melaka">
+            <span>🏰</span> <span id="bgToggleText">Latar: Lukisan Epik</span>
+        </button>
     </div>
 
     <!-- Core Logic JS -->

@@ -411,10 +411,11 @@ function loadStageBackground(charKey) {
     };
     
     // Choose actual filename on disk
-    let bgFile = 'AWANG.png';
+    let bgFile = 'malacca_pahlawan.jpg';
     if (norm === 'seri') bgFile = 'seri.png';
     else if (norm === 'bujang') bgFile = 'BUJANG.png';
     else if (norm === 'sangsaka') bgFile = 'SANG SAKA.png';
+    else if (norm === 'awang') bgFile = 'malacca_pahlawan.jpg';
     stageBgImg.src = `background/${bgFile}`;
 }
 
@@ -1060,6 +1061,34 @@ window.addEventListener('DOMContentLoaded', () => {
         showScreen('loginScreen');
     }
 });
+
+// Background Switcher Logic
+let currentMalaccaBgMode = 'epic'; // 'epic' (generated cinematic) or 'citadel' (3D model reference)
+
+function toggleMalaccaBg() {
+    const btnText = document.getElementById('bgToggleText');
+    if (currentMalaccaBgMode === 'epic') {
+        currentMalaccaBgMode = 'citadel';
+        document.body.style.backgroundImage = `
+            radial-gradient(ellipse at 50% 15%, rgba(212, 175, 55, 0.12) 0%, transparent 60%),
+            radial-gradient(circle at 10% 85%, rgba(255, 69, 0, 0.15) 0%, transparent 45%),
+            radial-gradient(circle at 90% 85%, rgba(255, 140, 0, 0.15) 0%, transparent 45%),
+            linear-gradient(to bottom, rgba(6, 8, 14, 0.45) 0%, rgba(6, 8, 14, 0.78) 100%),
+            url('background/malacca_citadel.jpg')
+        `;
+        if (btnText) btnText.innerText = 'Latar: Model 3D';
+    } else {
+        currentMalaccaBgMode = 'epic';
+        document.body.style.backgroundImage = `
+            radial-gradient(ellipse at 50% 15%, rgba(212, 175, 55, 0.12) 0%, transparent 60%),
+            radial-gradient(circle at 10% 85%, rgba(255, 69, 0, 0.15) 0%, transparent 45%),
+            radial-gradient(circle at 90% 85%, rgba(255, 140, 0, 0.15) 0%, transparent 45%),
+            linear-gradient(to bottom, rgba(6, 8, 14, 0.45) 0%, rgba(6, 8, 14, 0.78) 100%),
+            url('background/malacca_pahlawan.jpg')
+        `;
+        if (btnText) btnText.innerText = 'Latar: Lukisan Epik';
+    }
+}
 
 // Navigate screens
 function showScreen(screenId) {

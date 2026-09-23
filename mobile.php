@@ -105,12 +105,12 @@ if (!$isMobile) {
         .gb-screen-viewport {
             width: 90%;
             height: 94%;
-            background: radial-gradient(ellipse at 50% 40%, #12141f 0%, #0a0b11 60%, #060709 100%);
-            border: 4px solid #08090c;
+            background: linear-gradient(to bottom, rgba(6, 8, 14, 0.45) 0%, rgba(6, 8, 14, 0.75) 100%), url('background/malacca_pahlawan.jpg') center/cover no-repeat;
+            border: 4px solid #1a160d;
             border-radius: 8px;
             position: relative;
             overflow: hidden;
-            box-shadow: inset 0 0 30px rgba(0,0,0,0.95), 0 0 15px rgba(50, 200, 255, 0.06);
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.95), 0 0 15px rgba(212, 175, 55, 0.2);
         }
 
         /* Adjust overlays and containers to lock to top viewport */
@@ -123,7 +123,9 @@ if (!$isMobile) {
             min-height: auto !important;
             padding: 10px !important;
             box-sizing: border-box;
-            background: linear-gradient(180deg, rgba(8, 10, 20, 0.98) 0%, rgba(13, 17, 28, 0.96) 100%) !important;
+            background: linear-gradient(180deg, rgba(8, 10, 20, 0.82) 0%, rgba(13, 17, 28, 0.88) 100%) !important;
+            backdrop-filter: blur(2px) !important;
+            -webkit-backdrop-filter: blur(2px) !important;
             display: none;
             justify-content: center;
             align-items: center;

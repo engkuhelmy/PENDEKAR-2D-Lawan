@@ -1,23 +1,32 @@
 /* style.css - Premium Aesthetics for PENDEKAR: Perlawanan Keris Lightsaber */
 
 :root {
-    --bg-dark: #0a0d14;
-    --bg-card: rgba(13, 17, 28, 0.75);
-    --border-glass: rgba(255, 255, 255, 0.08);
-    --text-main: #f0f3fa;
-    --text-muted: #8a99ad;
+    --bg-dark: #07090e;
+    --bg-card: rgba(12, 15, 24, 0.85);
+    --border-glass: rgba(212, 175, 55, 0.28);
+    --text-main: #f5eedb;
+    --text-muted: #a3adc2;
+    
+    /* Malay Pahlawan Royal & Keris Accents */
+    --gold-royal: #ffd700;
+    --gold-amber: #e6a100;
+    --gold-bronze: #b8860b;
+    --maroon-pahlawan: #8b0000;
+    --crimson-keris: #d32f2f;
+    --songket-border: rgba(212, 175, 55, 0.45);
     
     /* Neon Accents */
-    --neon-red: hsl(0, 95%, 60%);
-    --neon-green: hsl(145, 95%, 55%);
-    --neon-yellow: hsl(50, 95%, 55%);
-    --neon-purple: hsl(280, 95%, 60%);
-    --neon-blue: hsl(200, 95%, 55%);
+    --neon-red: #ff3333;
+    --neon-green: #00ff88;
+    --neon-yellow: #ffd700;
+    --neon-purple: #c040ff;
+    --neon-blue: #00d4ff;
     
-    --shadow-red: 0 0 15px rgba(255, 50, 50, 0.4);
-    --shadow-green: 0 0 15px rgba(50, 255, 100, 0.4);
-    --shadow-blue: 0 0 15px rgba(50, 200, 255, 0.4);
-    --shadow-yellow: 0 0 15px rgba(255, 220, 50, 0.4);
+    --shadow-gold: 0 0 20px rgba(255, 215, 0, 0.5);
+    --shadow-red: 0 0 18px rgba(255, 50, 50, 0.5);
+    --shadow-green: 0 0 15px rgba(0, 255, 136, 0.4);
+    --shadow-blue: 0 0 15px rgba(0, 212, 255, 0.4);
+    --shadow-yellow: 0 0 15px rgba(255, 215, 0, 0.4);
 }
 
 * {
@@ -29,6 +38,16 @@
 
 body {
     background-color: var(--bg-dark);
+    background-image: 
+        radial-gradient(ellipse at 50% 15%, rgba(212, 175, 55, 0.12) 0%, transparent 60%),
+        radial-gradient(circle at 10% 85%, rgba(255, 69, 0, 0.15) 0%, transparent 45%),
+        radial-gradient(circle at 90% 85%, rgba(255, 140, 0, 0.15) 0%, transparent 45%),
+        linear-gradient(to bottom, rgba(6, 8, 14, 0.45) 0%, rgba(6, 8, 14, 0.78) 100%),
+        url('background/malacca_pahlawan.jpg');
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: cover;
+    background-attachment: fixed;
     color: var(--text-main);
     font-family: 'Outfit', sans-serif;
     overflow: hidden;
@@ -38,6 +57,7 @@ body {
     justify-content: center;
     align-items: center;
     position: relative;
+    transition: background-image 0.6s ease;
 }
 
 /* ================= CRT Scanline Effect ================= */
@@ -49,14 +69,14 @@ body {
     height: 100%;
     background: repeating-linear-gradient(
         0deg,
-        rgba(0, 0, 0, 0.15),
-        rgba(0, 0, 0, 0.15) 1px,
+        rgba(0, 0, 0, 0.12),
+        rgba(0, 0, 0, 0.12) 1px,
         transparent 1px,
         transparent 2px
     );
     pointer-events: none;
     z-index: 9999;
-    opacity: 0.4;
+    opacity: 0.35;
 }
 
 /* App Container */
@@ -76,7 +96,9 @@ body {
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(6, 8, 14, 0.85);
+    background: radial-gradient(circle at center, rgba(12, 14, 22, 0.48) 0%, rgba(5, 7, 12, 0.82) 100%);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -84,7 +106,7 @@ body {
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.4s ease, transform 0.4s ease;
-    transform: scale(1.05);
+    transform: scale(1.03);
 }
 
 .screen-overlay.active {
@@ -93,159 +115,286 @@ body {
     transform: scale(1);
 }
 
-/* Glassmorphism Card Style */
+/* Glassmorphism Card Style - Malay Pahlawan Ukiran */
 .glass-card {
-    background: var(--bg-card);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid var(--border-glass);
-    border-radius: 16px;
-    box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.6);
-    padding: 40px;
+    background: linear-gradient(145deg, rgba(16, 20, 32, 0.88) 0%, rgba(9, 11, 19, 0.92) 100%);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--songket-border);
+    border-radius: 18px;
+    box-shadow: 
+        0 20px 50px rgba(0, 0, 0, 0.8),
+        0 0 30px rgba(212, 175, 55, 0.12),
+        inset 0 0 25px rgba(212, 175, 55, 0.05);
+    padding: 38px 44px;
     width: 100%;
-    max-width: 500px;
+    max-width: 520px;
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
+    position: relative;
     transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
+/* Malay Royal Woodcarving (Ukiran Awan Larat) Corner Flourishes */
+.glass-card::before,
+.glass-card::after {
+    content: '';
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-color: #d4af37;
+    border-style: solid;
+    pointer-events: none;
+    filter: drop-shadow(0 0 4px #ffd700);
+}
+
+.glass-card::before {
+    top: 10px;
+    left: 10px;
+    border-width: 3px 0 0 3px;
+    border-top-left-radius: 6px;
+}
+
+.glass-card::after {
+    bottom: 10px;
+    right: 10px;
+    border-width: 0 3px 3px 0;
+    border-bottom-right-radius: 6px;
+}
+
 .glass-card:hover {
-    box-shadow: 0 16px 48px 0 rgba(0, 0, 0, 0.8), 0 0 30px rgba(255, 255, 255, 0.05);
+    box-shadow: 
+        0 24px 55px rgba(0, 0, 0, 0.85),
+        0 0 35px rgba(212, 175, 55, 0.22),
+        inset 0 0 30px rgba(212, 175, 55, 0.08);
+}
+
+/* Malay Pahlawan Emblem Tag */
+.pahlawan-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 16px;
+    background: rgba(212, 175, 55, 0.14);
+    border: 1px solid rgba(255, 215, 0, 0.5);
+    border-radius: 20px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--gold-royal);
+    text-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
+    margin-bottom: 14px;
+    text-transform: uppercase;
 }
 
 /* ================= Logos & Typography ================= */
 .game-logo {
     font-family: 'Orbitron', sans-serif;
     font-weight: 900;
-    font-size: 3.5rem;
+    font-size: 3.6rem;
     letter-spacing: 8px;
-    background: linear-gradient(135deg, #ff3333, #ffcc00);
+    background: linear-gradient(135deg, #fff7cc 0%, #ffd700 35%, #ff4500 70%, #b22222 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    text-shadow: 0 0 20px rgba(255, 51, 51, 0.3);
-    margin-bottom: 5px;
-    animation: pulse 3s infinite alternate;
+    filter: drop-shadow(0 0 16px rgba(255, 140, 0, 0.45));
+    margin-bottom: 4px;
+    animation: pahlawan-glow 3s infinite alternate;
 }
 
 .sub-logo {
     font-family: 'Orbitron', sans-serif;
-    font-size: 1.25rem;
+    font-size: 1.05rem;
     font-weight: 700;
-    letter-spacing: 6px;
-    color: var(--neon-blue);
-    text-shadow: 0 0 8px rgba(50, 200, 255, 0.4);
-    margin-bottom: 25px;
+    letter-spacing: 4px;
+    color: #e5c158;
+    text-shadow: 0 0 10px rgba(229, 193, 88, 0.4);
+    margin-bottom: 22px;
 }
 
 .logo-text-glow {
     font-family: 'Orbitron', sans-serif;
     font-weight: 900;
-    font-size: 4rem;
-    letter-spacing: 10px;
-    color: #fff;
-    text-shadow: 0 0 10px rgba(255,255,255,0.8), 0 0 20px var(--neon-red), 0 0 30px var(--neon-red);
-    margin-bottom: 10px;
+    font-size: 3.8rem;
+    letter-spacing: 8px;
+    background: linear-gradient(135deg, #fff9d6 0%, #ffd700 45%, #ff3b3b 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.6));
+    margin-bottom: 8px;
 }
 
 .welcome-text {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     color: var(--text-muted);
-    margin-bottom: 30px;
+    margin-bottom: 28px;
 }
 
 .highlight-text {
-    color: var(--neon-yellow);
+    color: var(--gold-royal);
     font-weight: 700;
-    text-shadow: var(--shadow-yellow);
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
 }
 
 .description {
     color: var(--text-muted);
     font-size: 0.95rem;
-    line-height: 1.5;
-    margin-bottom: 30px;
+    line-height: 1.6;
+    margin-bottom: 28px;
 }
 
 /* ================= Buttons ================= */
 .btn {
     font-family: 'Orbitron', sans-serif;
-    padding: 12px 24px;
-    font-size: 1rem;
+    padding: 13px 26px;
+    font-size: 0.95rem;
     font-weight: 700;
-    border-radius: 8px;
+    border-radius: 9px;
     border: none;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.25s ease;
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 1.5px;
     display: inline-block;
 }
 
 .btn-primary {
-    background: linear-gradient(90deg, var(--neon-red), hsl(0, 100%, 45%));
-    color: #fff;
-    box-shadow: 0 4px 15px rgba(255, 51, 51, 0.3);
+    background: linear-gradient(135deg, #d4af37 0%, #c49216 45%, #a62b2b 100%);
+    color: #ffffff;
+    border: 1px solid rgba(255, 223, 100, 0.4);
+    box-shadow: 0 5px 20px rgba(212, 175, 55, 0.35), 0 0 15px rgba(166, 43, 43, 0.3);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
     width: 100%;
 }
 
 .btn-primary:hover {
-    background: linear-gradient(90deg, hsl(0, 100%, 65%), var(--neon-red));
-    box-shadow: 0 0 25px rgba(255, 51, 51, 0.6);
+    background: linear-gradient(135deg, #ffd700 0%, #e6a100 45%, #c62828 100%);
+    box-shadow: 0 0 25px rgba(255, 215, 0, 0.6), 0 4px 22px rgba(198, 40, 40, 0.5);
     transform: translateY(-2px);
 }
 
 .btn-secondary {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.08);
     color: var(--text-main);
     border: 1px solid var(--border-glass);
 }
 
 .btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(212, 175, 55, 0.15);
+    border-color: var(--gold-royal);
+    color: #fff;
     transform: translateY(-2px);
 }
 
 .btn-danger {
-    background: rgba(255, 50, 50, 0.2);
-    color: #ff5555;
-    border: 1px solid rgba(255, 50, 50, 0.4);
+    background: rgba(180, 30, 30, 0.25);
+    color: #ff7777;
+    border: 1px solid rgba(255, 80, 80, 0.4);
 }
 
 .btn-danger:hover {
-    background: rgba(255, 50, 50, 0.4);
-    box-shadow: 0 0 15px rgba(255, 50, 50, 0.3);
+    background: rgba(220, 30, 30, 0.45);
+    box-shadow: 0 0 16px rgba(255, 50, 50, 0.4);
+    color: #fff;
 }
 
 .btn-sm {
-    padding: 6px 12px;
-    font-size: 0.8rem;
+    padding: 7px 14px;
+    font-size: 0.78rem;
     border-radius: 6px;
 }
 
 .btn-menu {
-    background: rgba(20, 26, 42, 0.6);
+    background: linear-gradient(90deg, rgba(20, 24, 38, 0.85) 0%, rgba(32, 26, 36, 0.75) 100%);
     color: var(--text-main);
-    border: 1px solid var(--border-glass);
+    border: 1px solid rgba(212, 175, 55, 0.32);
     width: 100%;
-    margin-bottom: 15px;
-    padding: 16px 20px;
-    font-size: 1.05rem;
+    margin-bottom: 14px;
+    padding: 15px 20px;
+    font-size: 0.98rem;
     text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+.btn-menu::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: linear-gradient(to bottom, #ffd700, #ff4500);
+    opacity: 0.75;
+    transition: width 0.25s ease, opacity 0.25s ease;
 }
 
 .btn-menu:hover {
-    background: var(--neon-blue);
-    color: #000;
-    font-weight: 900;
-    box-shadow: 0 0 20px rgba(50, 200, 255, 0.8);
+    background: linear-gradient(90deg, rgba(212, 175, 55, 0.28) 0%, rgba(180, 40, 40, 0.35) 100%);
+    color: #ffffff;
+    border-color: #ffd700;
+    box-shadow: 0 0 22px rgba(212, 175, 55, 0.45);
     transform: translateX(5px);
-    border-color: transparent;
+}
+
+.btn-menu:hover::before {
+    width: 8px;
+    opacity: 1;
 }
 
 .btn-glow:hover {
-    animation: neon-flicker 1.5s infinite alternate;
+    animation: pahlawan-button-glow 1.5s infinite alternate;
+}
+
+@keyframes pahlawan-glow {
+    0% { filter: drop-shadow(0 0 12px rgba(255, 140, 0, 0.35)); }
+    100% { filter: drop-shadow(0 0 24px rgba(255, 215, 0, 0.65)); }
+}
+
+@keyframes pahlawan-button-glow {
+    0% { box-shadow: 0 0 15px rgba(212, 175, 55, 0.4); }
+    100% { box-shadow: 0 0 25px rgba(255, 215, 0, 0.7), 0 0 12px rgba(255, 69, 0, 0.5); }
+}
+
+/* Background Switcher Floating Control */
+.bg-switcher-container {
+    position: absolute;
+    bottom: 18px;
+    right: 22px;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bg-switcher-btn {
+    background: rgba(12, 16, 26, 0.85);
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    color: #f5eedb;
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(10px);
+    transition: all 0.25s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.bg-switcher-btn:hover {
+    background: rgba(212, 175, 55, 0.25);
+    border-color: #ffd700;
+    color: #ffd700;
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+    transform: translateY(-2px);
 }
 
 /* ================= Forms ================= */
@@ -600,56 +749,63 @@ body {
 }
 
 .char-card {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--border-glass);
-    border-radius: 8px;
-    padding: 12px 20px;
+    background: linear-gradient(135deg, rgba(25, 30, 45, 0.6) 0%, rgba(15, 18, 28, 0.7) 100%);
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    border-radius: 10px;
+    padding: 13px 20px;
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 16px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.25s ease;
     text-align: left;
+    position: relative;
+    overflow: hidden;
 }
 
 .char-card:hover {
-    background: rgba(255, 255, 255, 0.07);
-    border-color: rgba(255, 255, 255, 0.2);
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.15) 0%, rgba(35, 25, 30, 0.8) 100%);
+    border-color: rgba(255, 215, 0, 0.6);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6), 0 0 15px rgba(212, 175, 55, 0.25);
+    transform: translateY(-2px);
 }
 
 .char-card.selected {
-    background: rgba(50, 200, 255, 0.1);
-    border-color: var(--neon-blue);
-    box-shadow: 0 0 15px rgba(50, 200, 255, 0.2);
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.22) 0%, rgba(200, 30, 30, 0.25) 100%);
+    border-color: var(--gold-royal);
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.4), inset 0 0 10px rgba(255, 215, 0, 0.15);
 }
 
 .char-card.selected-p2 {
-    background: rgba(0, 255, 100, 0.1);
+    background: linear-gradient(135deg, rgba(0, 255, 136, 0.18) 0%, rgba(20, 40, 30, 0.4) 100%);
     border-color: var(--neon-green);
-    box-shadow: 0 0 15px rgba(0, 255, 100, 0.2);
+    box-shadow: 0 0 20px rgba(0, 255, 136, 0.35);
 }
 
 .char-card.selected-p1p2 {
-    background: linear-gradient(90deg, rgba(255, 0, 0, 0.1), rgba(0, 255, 100, 0.1));
-    border-color: var(--neon-yellow);
-    box-shadow: 0 0 15px rgba(255, 255, 0, 0.2);
+    background: linear-gradient(90deg, rgba(255, 215, 0, 0.2), rgba(0, 255, 136, 0.2));
+    border-color: var(--gold-royal);
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
 }
 
 .char-color-indicator {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
-    box-shadow: 0 0 8px currentColor;
+    box-shadow: 0 0 10px currentColor;
+    border: 2px solid rgba(255, 255, 255, 0.3);
 }
 
 .char-info h4 {
     font-family: 'Orbitron', sans-serif;
-    font-size: 1.1rem;
-    font-weight: 700;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 1px;
 }
 
 .char-info p {
-    font-size: 0.75rem;
+    font-size: 0.85rem;
     color: var(--text-muted);
 }
 
