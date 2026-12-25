@@ -1087,6 +1087,15 @@ function showScreen(screenId) {
     if (target) {
         target.classList.add('active');
     }
+    const inBattle = (screenId === 'gamePlayScreen');
+    document.body.classList.toggle('in-battle', inBattle);
+    if (typeof updateRotateOverlayVisibility === 'function') {
+        updateRotateOverlayVisibility();
+    }
+    if (typeof PendekarAudio !== 'undefined') {
+        if (inBattle) PendekarAudio.startBgm();
+        else PendekarAudio.stopBgm();
+    }
 }
 
 // Log in form submit
@@ -1135,42 +1144,49 @@ function logoutPlayer() {
     showScreen('loginScreen');
 }
 
-// Fetch Leaderboard
+// Fetch Leaderboard (API with automatic localStorage fallback for GitHub Pages)
 async function loadLeaderboardData() {
     const tbody = document.getElementById('leaderboardBody');
+    if (!tbody) return;
     tbody.innerHTML = '<tr><td colspan="6">Memuatkan data...</td></tr>';
+
+    const renderRows = (rows) => {
+        tbody.innerHTML = '';
+        if (!rows || rows.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6">Tiada rekod lagi. Mulakan perlawanan pertama!</td></tr>';
+            return;
+        }
+        rows.forEach((row, idx) => {
+            const total = parseInt(row.total_matches) || 0;
+            const wins = parseInt(row.wins) || 0;
+            const losses = parseInt(row.losses) || 0;
+            const winRate = total > 0 ? Math.round((wins / total) * 100) + '%' : '0%';
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${idx + 1}</td>
+                <td class="highlight-text">${escapeHtml(row.name)}</td>
+                <td style="color: var(--neon-green)">${wins}</td>
+                <td style="color: var(--neon-red)">${losses}</td>
+                <td>${total}</td>
+                <td>${winRate}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    };
+
     try {
         const response = await fetch('api.php?action=leaderboard');
+        if (!response.ok) throw new Error('HTTP ' + response.status);
         const data = await response.json();
-        
-        if (data.success && data.leaderboard) {
-            tbody.innerHTML = '';
-            if (data.leaderboard.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6">Tiada rekod lagi. Mulakan perlawanan pertama!</td></tr>';
-                return;
-            }
-            data.leaderboard.forEach((row, idx) => {
-                const total = parseInt(row.total_matches) || 0;
-                const wins = parseInt(row.wins) || 0;
-                const winRate = total > 0 ? Math.round((wins / total) * 100) + '%' : '0%';
-                
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td>${idx + 1}</td>
-                    <td class="highlight-text">${escapeHtml(row.name)}</td>
-                    <td style="color: var(--neon-green)">${wins}</td>
-                    <td style="color: var(--neon-red)">${row.losses}</td>
-                    <td>${total}</td>
-                    <td>${winRate}</td>
-                `;
-                tbody.appendChild(tr);
-            });
-        } else {
-            tbody.innerHTML = '<tr><td colspan="6">Gagal memuatkan papan markah.</td></tr>';
+        if (data.success && Array.isArray(data.leaderboard)) {
+            renderRows(data.leaderboard);
+            return;
         }
+        throw new Error('Invalid API payload');
     } catch (err) {
-        tbody.innerHTML = '<tr><td colspan="6">Ralat pelayan. Cuba lagi.</td></tr>';
-        console.error(err);
+        // Static hosting (GitHub Pages) fallback: use localStorage leaderboard
+        const localRows = typeof getLocalLeaderboard === 'function' ? getLocalLeaderboard() : [];
+        renderRows(localRows);
     }
 }
 
@@ -2631,6 +2647,8 @@ class Sprite {
             const dir = this.facing === 'right' ? -1 : 1;
             this.velocity.x = dir * 4;
             triggerHitstop(3); // Minor freeze
+            if (typeof PendekarAudio !== 'undefined') PendekarAudio.playSfx('block');
+            if (typeof triggerHaptic === 'function') triggerHaptic(18);
             
             this.consecutiveHits = 0; // Reset combos on block
             spawnFloatingText(impactX, this.position.y + 20, 'ADANG!', 'cyan');
@@ -2653,6 +2671,8 @@ class Sprite {
                 
                 triggerHitstop(15); // Long dramatic freeze on KO
                 triggerScreenShake(15, 400);
+                if (typeof PendekarAudio !== 'undefined') PendekarAudio.playSfx('ko');
+                if (typeof triggerHaptic === 'function') triggerHaptic([60, 40, 120]);
             } else if (shouldKnockdown) {
                 this.isKnockedDown = true;
                 this.knockdownTimer = 75; // Stand up after 1.25s
@@ -2669,6 +2689,8 @@ class Sprite {
                 
                 triggerHitstop(6);
                 triggerScreenShake(10, 250);
+                if (typeof PendekarAudio !== 'undefined') PendekarAudio.playSfx('heavyHit');
+                if (typeof triggerHaptic === 'function') triggerHaptic([35, 20, 45]);
             } else {
                 // Hitstun state
                 this.isStunned = true;
@@ -2683,6 +2705,8 @@ class Sprite {
 
                 triggerHitstop(7); // Impact weight freeze
                 triggerScreenShake(8, 200);
+                if (typeof PendekarAudio !== 'undefined') PendekarAudio.playSfx('lightHit');
+                if (typeof triggerHaptic === 'function') triggerHaptic(22);
             }
 
             // Spawn floating damage text
@@ -2884,11 +2908,9 @@ function processInputs() {
             player1.facing = 'left';
         }
 
-        // Blocking: Block if holding direction away from opponent
+        // Blocking: Block if holding direction away from opponent OR mobile Block button
         const isP2RightOfP1 = player2.position.x > player1.position.x;
-        if (isP2RightOfP1 && keysPressed['a']) {
-            player1.isBlocking = true;
-        } else if (!isP2RightOfP1 && keysPressed['d']) {
+        if (keysPressed['block'] || (isP2RightOfP1 && keysPressed['a']) || (!isP2RightOfP1 && keysPressed['d'])) {
             player1.isBlocking = true;
         } else {
             player1.isBlocking = false;
@@ -2898,18 +2920,23 @@ function processInputs() {
         const currentFloorLimit = CANVAS_HEIGHT - FLOOR_HEIGHT - player1.actualHeight;
         if (keysPressed['w'] && player1.position.y === currentFloorLimit && player1.velocity.y === 0) {
             player1.velocity.y = -18.5; // Jump strength
+            if (typeof PendekarAudio !== 'undefined') PendekarAudio.playSfx('jump');
         }
 
         // Normal attacks
         if (keysPressed['f']) {
             player1.attack('light');
+            if (typeof PendekarAudio !== 'undefined') PendekarAudio.playSfx('swing');
             keysPressed['f'] = false; // Trigger once per press
         } else if (keysPressed['g']) {
             player1.attack('heavy');
+            if (typeof PendekarAudio !== 'undefined') PendekarAudio.playSfx('heavySwing');
             keysPressed['g'] = false;
         } else if (keysPressed['r']) {
             // Quick easy shortcut special
             player1.attack('special');
+            if (typeof PendekarAudio !== 'undefined') PendekarAudio.playSfx('special');
+            if (typeof triggerHaptic === 'function') triggerHaptic([20, 15, 30]);
             const pName = player1.preset.name === 'Awang' ? 'TEBASAN AWANG!' : 
                           player1.preset.name === 'Seri' ? 'SAMBAR SERI!' : 
                           player1.preset.name === 'Bujang' ? 'LARIAN BUJANG!' : 'SAMBAR SAKA!';
@@ -3364,6 +3391,9 @@ function startGame() {
     
     // Load character-specific home stage background from background folder
     loadStageBackground(p1Char);
+    if (typeof updateTouchSpecialButton === 'function') {
+        updateTouchSpecialButton(p1Char);
+    }
     
     showScreen('gamePlayScreen');
     startRound();
@@ -3472,26 +3502,33 @@ async function endMatch(winnerNum) {
     document.getElementById('resP2Char').innerText = (CHARACTER_PRESETS[p2Char] || CHARACTER_PRESETS.bujang).name;
 
     showScreen('gameOverScreen');
+    if (typeof PendekarAudio !== 'undefined') PendekarAudio.playSfx('victory');
+    if (typeof triggerHaptic === 'function') triggerHaptic([40, 30, 40, 30, 80]);
 
-    // Save match data to SQLite database via AJAX API
+    // Save match data (localStorage for GitHub Pages + optional SQLite API)
+    const matchData = {
+        player1: currentPlayerName || 'Pahlawan',
+        player2: p2Label,
+        char1: (CHARACTER_PRESETS[p1Char] || CHARACTER_PRESETS.awang).name,
+        char2: (CHARACTER_PRESETS[p2Char] || CHARACTER_PRESETS.bujang).name,
+        winner: winnerName,
+        score1: p1Wins,
+        score2: p2Wins
+    };
+
+    if (typeof saveMatchLocal === 'function') {
+        saveMatchLocal(matchData);
+        loadLeaderboardData();
+    }
+
     try {
-        const matchData = {
-            player1: currentPlayerName,
-            player2: p2Label,
-            char1: (CHARACTER_PRESETS[p1Char] || CHARACTER_PRESETS.awang).name,
-            char2: (CHARACTER_PRESETS[p2Char] || CHARACTER_PRESETS.bujang).name,
-            winner: winnerName,
-            score1: p1Wins,
-            score2: p2Wins
-        };
-
         await fetch('api.php?action=save_match', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(matchData)
         });
     } catch (err) {
-        console.error('Gagal menyimpan rekod perlawanan ke SQLite:', err);
+        // Static hosting (GitHub Pages) uses localStorage above
     }
 }
 
@@ -3673,3 +3710,454 @@ function drawArenaBackground() {
     c.stroke();
     c.restore();
 }
+
+
+// ==========================================================================
+// MOBILE APP ENGINE: TOUCH CONTROLS, SWIPE, AUDIO, HAPTICS, PWA & LEADERBOARD
+// ==========================================================================
+
+let lowGraphicsMode = localStorage.getItem('pendekar_low_gfx') === '1';
+let soundEnabled = localStorage.getItem('pendekar_sound') !== '0';
+let rotateDismissed = false;
+let deferredPwaPrompt = null;
+
+// ---------------- 1. HAPTIC FEEDBACK ----------------
+function triggerHaptic(pattern) {
+    try {
+        if (navigator && typeof navigator.vibrate === 'function') {
+            navigator.vibrate(pattern);
+        }
+    } catch (_) {}
+}
+
+// ---------------- 2. WEB AUDIO SYNTH (SFX + NUSANTARA BGM) ----------------
+const PendekarAudio = (() => {
+    let ctx = null;
+    let bgmTimer = null;
+    let step = 0;
+    // Pelog/Slendro-inspired pentatonic frequencies (Hz)
+    const melody = [293.66, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 329.63];
+
+    function ensureContext() {
+        if (!soundEnabled) return null;
+        if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            ctx = new AudioCtx();
+        }
+        if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+        }
+        return ctx;
+    }
+
+    function playTone(freq, endFreq, duration, type = 'sine', volume = 0.14) {
+        const ac = ensureContext();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq && endFreq !== freq) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+        }
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+    }
+
+    function playSfx(name) {
+        if (!soundEnabled) return;
+        switch (name) {
+            case 'swing':
+                playTone(520, 190, 0.11, 'sawtooth', 0.08);
+                break;
+            case 'heavySwing':
+                playTone(360, 110, 0.18, 'sawtooth', 0.12);
+                break;
+            case 'special':
+                playTone(260, 880, 0.28, 'sawtooth', 0.13);
+                playTone(520, 1040, 0.25, 'triangle', 0.09);
+                break;
+            case 'lightHit':
+                playTone(220, 75, 0.1, 'square', 0.14);
+                break;
+            case 'heavyHit':
+                playTone(160, 42, 0.2, 'sawtooth', 0.18);
+                break;
+            case 'block':
+                playTone(920, 620, 0.09, 'triangle', 0.12);
+                break;
+            case 'jump':
+                playTone(240, 480, 0.12, 'sine', 0.07);
+                break;
+            case 'ko':
+                playTone(130, 35, 0.45, 'sawtooth', 0.22);
+                setTimeout(() => playTone(95, 30, 0.5, 'triangle', 0.18), 140);
+                break;
+            case 'victory':
+                [392, 440, 523.25, 659.25].forEach((f, i) => {
+                    setTimeout(() => playTone(f, f * 1.01, 0.26, 'triangle', 0.12), i * 110);
+                });
+                break;
+        }
+    }
+
+    function startBgm() {
+        if (!soundEnabled || bgmTimer) return;
+        ensureContext();
+        bgmTimer = setInterval(() => {
+            if (!soundEnabled || !gameActive || isPaused) return;
+            const note = melody[step % melody.length];
+            // Soft gamelan metallic chime
+            playTone(note, note * 0.995, 0.32, 'triangle', 0.045);
+            // Low gong pulse every 4 beats
+            if (step % 4 === 0) {
+                playTone(98, 82, 0.42, 'sine', 0.06);
+            }
+            step++;
+        }, 380);
+    }
+
+    function stopBgm() {
+        if (bgmTimer) {
+            clearInterval(bgmTimer);
+            bgmTimer = null;
+        }
+    }
+
+    function unlock() {
+        ensureContext();
+    }
+
+    return { playSfx, startBgm, stopBgm, unlock };
+})();
+
+// Unlock audio on first user interaction (iOS Safari / Android Chrome)
+['pointerdown', 'touchstart', 'keydown'].forEach((evt) => {
+    window.addEventListener(evt, () => PendekarAudio.unlock(), { once: true, passive: true });
+});
+
+function updateSoundButtonUI() {
+    const btn = document.getElementById('btnSoundToggle');
+    if (!btn) return;
+    btn.textContent = soundEnabled ? '🔊' : '🔇';
+    btn.classList.toggle('is-off', !soundEnabled);
+}
+
+function toggleSound() {
+    soundEnabled = !soundEnabled;
+    localStorage.setItem('pendekar_sound', soundEnabled ? '1' : '0');
+    updateSoundButtonUI();
+    if (soundEnabled) {
+        PendekarAudio.unlock();
+        PendekarAudio.playSfx('block');
+        if (gameActive) PendekarAudio.startBgm();
+    } else {
+        PendekarAudio.stopBgm();
+    }
+}
+
+// ---------------- 3. GRAPHICS QUALITY (LOW-END PHONE MODE) ----------------
+function applyGraphicsQuality() {
+    document.body.classList.toggle('low-graphics', lowGraphicsMode);
+    const btn = document.getElementById('btnGraphicsToggle');
+    if (btn) {
+        btn.textContent = lowGraphicsMode ? '⚡' : '✨';
+        btn.title = lowGraphicsMode ? 'Grafik: Rendah (Lancar)' : 'Grafik: Tinggi';
+        btn.classList.toggle('is-off', lowGraphicsMode);
+    }
+}
+
+function toggleGraphicsQuality() {
+    lowGraphicsMode = !lowGraphicsMode;
+    localStorage.setItem('pendekar_low_gfx', lowGraphicsMode ? '1' : '0');
+    applyGraphicsQuality();
+    triggerHaptic(15);
+}
+
+// Periodically cap particles in low-graphics mode for smooth mobile FPS
+setInterval(() => {
+    if (lowGraphicsMode && Array.isArray(particles) && particles.length > 16) {
+        particles.splice(0, particles.length - 16);
+    }
+}, 250);
+
+// ---------------- 4. FULLSCREEN & LANDSCAPE ORIENTATION ----------------
+function isTouchDevice() {
+    return ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || window.matchMedia('(pointer: coarse)').matches;
+}
+
+function updateRotateOverlayVisibility() {
+    const overlay = document.getElementById('rotateOverlay');
+    if (!overlay) return;
+    const isPortrait = window.innerHeight > window.innerWidth;
+    const shouldShow = isTouchDevice() && isPortrait && !rotateDismissed && document.body.classList.contains('in-battle');
+    overlay.classList.toggle('visible', shouldShow);
+    overlay.setAttribute('aria-hidden', shouldShow ? 'false' : 'true');
+}
+
+function dismissRotateOverlay() {
+    rotateDismissed = true;
+    updateRotateOverlayVisibility();
+}
+
+async function enterFullscreenLandscape() {
+    try {
+        const el = document.documentElement;
+        if (!document.fullscreenElement) {
+            if (el.requestFullscreen) await el.requestFullscreen();
+            else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        }
+        if (screen.orientation && screen.orientation.lock) {
+            await screen.orientation.lock('landscape').catch(() => {});
+        }
+    } catch (_) {}
+    rotateDismissed = true;
+    updateRotateOverlayVisibility();
+}
+
+async function toggleFullscreenApp() {
+    try {
+        if (!document.fullscreenElement) {
+            await enterFullscreenLandscape();
+        } else {
+            if (document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        }
+    } catch (_) {}
+}
+
+window.addEventListener('resize', updateRotateOverlayVisibility);
+window.addEventListener('orientationchange', () => {
+    if (window.innerWidth > window.innerHeight) rotateDismissed = false;
+    setTimeout(updateRotateOverlayVisibility, 150);
+});
+
+// ---------------- 5. DYNAMIC 1-TAP SPECIAL BUTTON ----------------
+function updateTouchSpecialButton(charKey) {
+    const norm = typeof normalizeCharKey === 'function' ? normalizeCharKey(charKey) : 'awang';
+    const btn = document.getElementById('touchSpecial');
+    const lbl = document.getElementById('touchSpecialLabel');
+    if (!btn || !lbl) return;
+    const map = {
+        awang:    { label: 'TEBASAN', color: '#c040ff' },
+        seri:     { label: 'SAMBAR',  color: '#00ff88' },
+        bujang:   { label: 'LARIAN',  color: '#ffd700' },
+        sangsaka: { label: 'SAKA',    color: '#ff3333' }
+    };
+    const cfg = map[norm] || map.awang;
+    lbl.textContent = cfg.label;
+    btn.style.setProperty('--special-color', cfg.color);
+}
+
+// ---------------- 6. ADJUSTABLE TOUCH CONTROL SIZE ----------------
+const TOUCH_SIZES = ['size-normal', 'size-large', 'size-compact'];
+let currentTouchSizeIdx = Math.max(0, TOUCH_SIZES.indexOf(localStorage.getItem('pendekar_ctrl_size') || 'size-normal'));
+
+function applyTouchControlSize() {
+    const tc = document.getElementById('touchControls');
+    if (!tc) return;
+    TOUCH_SIZES.forEach((cls) => tc.classList.remove(cls));
+    tc.classList.add(TOUCH_SIZES[currentTouchSizeIdx]);
+}
+
+function cycleTouchControlSize() {
+    currentTouchSizeIdx = (currentTouchSizeIdx + 1) % TOUCH_SIZES.length;
+    localStorage.setItem('pendekar_ctrl_size', TOUCH_SIZES[currentTouchSizeIdx]);
+    applyTouchControlSize();
+    triggerHaptic(15);
+}
+
+// ---------------- 7. VIRTUAL JOYSTICK, ACTION BUTTONS & SWIPE GESTURES ----------------
+function initMobileTouchControls() {
+    if (isTouchDevice()) {
+        document.body.classList.add('is-touch');
+    }
+    applyTouchControlSize();
+
+    // Virtual Joystick (multi-touch safe)
+    const joy = document.getElementById('virtualJoystick');
+    const knob = document.getElementById('joystickKnob');
+    if (joy && knob) {
+        let joyTouchId = null;
+        const maxDist = 42;
+
+        const resetJoy = () => {
+            joyTouchId = null;
+            knob.style.transform = 'translate(0px, 0px)';
+            keysPressed['a'] = false;
+            keysPressed['d'] = false;
+            keysPressed['w'] = false;
+            keysPressed['s'] = false;
+        };
+
+        const updateJoy = (clientX, clientY) => {
+            const rect = joy.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            let dx = clientX - cx;
+            let dy = clientY - cy;
+            const dist = Math.hypot(dx, dy);
+            if (dist > maxDist) {
+                dx = (dx / dist) * maxDist;
+                dy = (dy / dist) * maxDist;
+            }
+            knob.style.transform = `translate(${dx}px, ${dy}px)`;
+
+            const dead = 14;
+            keysPressed['a'] = dx < -dead;
+            keysPressed['d'] = dx > dead;
+            keysPressed['w'] = dy < -24;
+            keysPressed['s'] = dy > 22;
+        };
+
+        joy.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (joyTouchId !== null) return;
+            const t = e.changedTouches[0];
+            joyTouchId = t.identifier;
+            updateJoy(t.clientX, t.clientY);
+        }, { passive: false });
+
+        joy.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const t = e.changedTouches[i];
+                if (t.identifier === joyTouchId) {
+                    updateJoy(t.clientX, t.clientY);
+                    break;
+                }
+            }
+        }, { passive: false });
+
+        const endJoy = (e) => {
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                if (e.changedTouches[i].identifier === joyTouchId) {
+                    resetJoy();
+                    break;
+                }
+            }
+        };
+        joy.addEventListener('touchend', endJoy, { passive: false });
+        joy.addEventListener('touchcancel', endJoy, { passive: false });
+    }
+
+    // Action Buttons (Light, Heavy, Block, 1-Tap Special)
+    const bindActionBtn = (id, keyName, holdable = false) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const onDown = (e) => {
+            e.preventDefault();
+            el.classList.add('pressed');
+            keysPressed[keyName] = true;
+            triggerHaptic(keyName === 'r' ? [18, 12, 24] : 14);
+        };
+        const onUp = (e) => {
+            e.preventDefault();
+            el.classList.remove('pressed');
+            if (holdable) keysPressed[keyName] = false;
+        };
+        el.addEventListener('touchstart', onDown, { passive: false });
+        el.addEventListener('touchend', onUp, { passive: false });
+        el.addEventListener('touchcancel', onUp, { passive: false });
+        el.addEventListener('mousedown', onDown);
+        el.addEventListener('mouseup', onUp);
+        el.addEventListener('mouseleave', onUp);
+    };
+
+    bindActionBtn('touchLight', 'f', false);
+    bindActionBtn('touchHeavy', 'g', false);
+    bindActionBtn('touchSpecial', 'r', false);
+    bindActionBtn('touchBlock', 'block', true);
+
+    // Swipe gestures directly on game canvas (Swipe Up = Jump, Swipe Forward = Dash)
+    const cvs = document.getElementById('gameCanvas');
+    if (cvs) {
+        let sx = 0, sy = 0, st = 0;
+        cvs.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) return;
+            sx = e.touches[0].clientX;
+            sy = e.touches[0].clientY;
+            st = Date.now();
+        }, { passive: true });
+
+        cvs.addEventListener('touchend', (e) => {
+            if (!gameActive || isPaused || !player1) return;
+            const dt = Date.now() - st;
+            if (dt > 350 || e.changedTouches.length === 0) return;
+            const dx = e.changedTouches[0].clientX - sx;
+            const dy = e.changedTouches[0].clientY - sy;
+            if (Math.abs(dy) > 48 && Math.abs(dy) > Math.abs(dx) && dy < 0) {
+                // Swipe Up -> Jump
+                keysPressed['w'] = true;
+                setTimeout(() => { keysPressed['w'] = false; }, 120);
+            } else if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
+                // Swipe Horizontal -> Quick Dash burst
+                const dir = dx > 0 ? 1 : -1;
+                player1.velocity.x = dir * (player1.speed * 2.4);
+                player1.facing = dir > 0 ? 'right' : 'left';
+                triggerHaptic(12);
+            }
+        }, { passive: true });
+    }
+}
+
+// ---------------- 8. LOCAL LEADERBOARD (GITHUB PAGES STATIC PERSISTENCE) ----------------
+const LOCAL_LB_KEY = 'pendekar_leaderboard_v1';
+
+function saveMatchLocal(matchData) {
+    try {
+        const map = JSON.parse(localStorage.getItem(LOCAL_LB_KEY) || '{}');
+        const p1 = matchData.player1 || 'Pahlawan';
+        if (!map[p1]) map[p1] = { name: p1, wins: 0, losses: 0, total_matches: 0 };
+        map[p1].total_matches += 1;
+        if (matchData.winner === p1) map[p1].wins += 1;
+        else map[p1].losses += 1;
+        localStorage.setItem(LOCAL_LB_KEY, JSON.stringify(map));
+    } catch (_) {}
+}
+
+function getLocalLeaderboard() {
+    try {
+        const map = JSON.parse(localStorage.getItem(LOCAL_LB_KEY) || '{}');
+        return Object.values(map).sort((a, b) => (b.wins - a.wins) || (b.total_matches - a.total_matches));
+    } catch (_) {
+        return [];
+    }
+}
+
+// ---------------- 9. PWA SERVICE WORKER & INSTALL PROMPT ----------------
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPwaPrompt = e;
+    const btn = document.getElementById('btnInstallPwa');
+    if (btn) btn.style.display = 'inline-flex';
+});
+
+async function installPwaApp() {
+    if (!deferredPwaPrompt) return;
+    deferredPwaPrompt.prompt();
+    try { await deferredPwaPrompt.userChoice; } catch (_) {}
+    deferredPwaPrompt = null;
+    const btn = document.getElementById('btnInstallPwa');
+    if (btn) btn.style.display = 'none';
+}
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+}
+
+// Initialize Mobile App UI on DOM ready
+window.addEventListener('DOMContentLoaded', () => {
+    updateSoundButtonUI();
+    applyGraphicsQuality();
+    initMobileTouchControls();
+    updateRotateOverlayVisibility();
+});
